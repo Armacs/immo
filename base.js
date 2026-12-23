@@ -59,8 +59,8 @@ function charger() {
       for (;;) {
         const g = gen, L = await tout('/rest/v1/docs?select=col,id,data&order=col,id');
         if (g !== gen || enCours) { await new Promise(r => setTimeout(r, 300)); continue; } // une écriture est passée entre-temps : relire
-        const [dl, ac] = await Promise.all([tout('/rest/v1/telecharges?select=photo,quand,comptable&order=photo,comptable'), lireCpt()]);
-        Cp.dl = new Map(); for (const x of dl) Cp.dl.has(x.photo) ? Cp.dl.get(x.photo).push(x) : Cp.dl.set(x.photo, [x]); Cp.liste = ac;
+        const [dl, ac] = await Promise.all([tout('/rest/v1/telecharges?select=photo,quand,comptable&order=photo,comptable'), lireCpt()]).catch(() => []); // un souci côté comptables ne bloque jamais les projets
+        if (dl) Cp.dl = new Map(); if (dl) for (const x of dl) Cp.dl.has(x.photo) ? Cp.dl.get(x.photo).push(x) : Cp.dl.set(x.photo, [x]); if (ac) Cp.liste = ac;
         const N = new Map(COLS.map(c => [c, new Map()])); for (const x of L) N.get(x.col)?.set(x.id, fige(x.data));
         frais = true; for (const c of COLS) { M.set(c, N.get(c)); if (JSON.stringify([true, [...N.get(c)]]) !== vus.get(c)) dire(c); }
         copie(); signerTout(); { const v = JSON.stringify([[...Cp.dl], Cp.liste]); if (v !== cpVu) { cpVu = v; window.immo.surCompta?.(); } } return;
