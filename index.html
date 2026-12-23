@@ -386,7 +386,7 @@ const uid=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(1
 const okId=id=>typeof id==='string'&&/^[\w-]+$/.test(id);
 
 const pret=()=>P&&F&&T&&N&&G&&I&&Pl;
-let db=null,assets=null,P=null,F=null,T=null,N=null,G=null,I=null,Pl=null,upl=null,msg='',late=false;
+let db=null,assets=null,P=null,F=null,T=null,N=null,G=null,I=null,Pl=null,Sv={},SvOk=false,upl=null,msg='',late=false;
 const house='<path d="M20 78 90 26l70 52M34 70v74h112V70M78 144v-42h26v42M50 86h18v18H50zM114 86h18v18h-18zM122 48V30h14v29" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
 const pic=p=>okId(p.photo)?`<img class="pic" src="${ph(p.photo)}" alt="">`:`<svg class="pic" viewBox="0 0 180 160" aria-hidden="true">${house}</svg>`;
 const calc=p=>{const fs=F.filter(f=>f.projet===p.id).sort((a,b)=>n(b.date)-n(a.date)),fac=fs.reduce((s,f)=>s+n(f.montant),0),dep=n(p.achat)+fac,vendu=Number.isFinite(p.vente);
@@ -434,7 +434,10 @@ const hh=h=>/^\d\d:\d\d/.test(h||'')?h.slice(0,5).replace(':','h'):'';
 
 // rappel = note avec date et heure, affichée dès le jour prévu et jusqu'à « Fait »
 const estR=x=>!!(x.date&&hh(x.heure)),passe=x=>new Date(x.date+'T'+x.heure).getTime()<=Date.now();
-function rappels(){const j=today();return N.filter(x=>estR(x)&&!x.fait&&x.date<=j).sort((a,b)=>(a.date+a.heure).localeCompare(b.date+b.heure)).map(x=>{const p=x.projet&&P.find(q=>q.id===x.projet);
+// sauvegarde oubliée : plus de 30 jours, ou jamais faite une semaine après le premier projet
+const oubli=()=>{if(!SvOk||!P?.length)return'';const d=n(Sv.date),t=d||Math.min(...P.map(p=>n(p.cree)||Date.now())),k=Math.floor((Date.now()-t)/864e5);if(k<(d?30:7))return'';
+  return`<div class="rp">${ico('b','pile')}<button class="tx" data-sauve><b>Pense à faire ta sauvegarde</b><span class="small dim">${d?`La dernière date de ${k} jours`:'Aucune pour le moment'}</span></button><button class="ok2" data-sauve>Faire</button></div>`};
+function rappels(){const j=today();return oubli()+N.filter(x=>estR(x)&&!x.fait&&x.date<=j).sort((a,b)=>(a.date+a.heure).localeCompare(b.date+b.heure)).map(x=>{const p=x.projet&&P.find(q=>q.id===x.projet);
   return`<div class="rp">${ico('g','cloche')}<button class="tx" data-n="${esc(x.id)}"><b>${esc(x.texte)}</b><span class="small ${passe(x)?'neg':'dim'}">${x.date===j?"Aujourd'hui":esc(jour(x.date))} à ${esc(hh(x.heure))}${p?' · '+esc(p.nom):''}</span></button><button class="ok2" data-fait="${esc(x.id)}">Fait</button></div>`}).join('')}
 const dateN=x=>x.date?(estR(x)?(x.fait?'Fait · ':'<span class="rpl">'+'Rappel · ')+esc(jour(x.date))+' à '+esc(hh(x.heure))+(x.fait?'':'</span>'):esc(jour(x.date))):'';
 const listeN=a=>`<div class="list">${a.sort((x,y)=>quand(y)-quand(x)||n(y.cree)-n(x.cree)).map(x=>`<button class="nt" data-n="${esc(x.id)}">${ico(estR(x)&&!x.fait?'g':'b',estR(x)&&!x.fait?'cloche':'crayon')}<span class="nc">${x.texte?`<span class="txt">${esc(x.texte)}</span>`:''}${x.date||n(x.montant)?`<span class="row"><span class="dim small">${dateN(x)}</span>${n(x.montant)?`<span class="big num">− ${eur(x.montant)}</span>`:''}</span>`:''}</span></button>`).join('')}</div>`;
@@ -687,6 +690,7 @@ $('vPrix').addEventListener('input',preview);
 view.addEventListener('click',e=>{const b=e.target.closest('button,[data-i],[data-go]');if(!b)return;const d=b.dataset,p=cur();
   if(d.fl){const c=b.parentNode.querySelector('.car');c.scrollTo({left:(pos(c)+ +d.fl)*c.clientWidth,behavior:'smooth'});return}
   if('i'in d){if(p)return voir(p,+d.i);return go(b.closest('[data-go]').dataset.go)}
+  if('sauve'in d){$('gEtat').textContent='';$('dReg').showModal();window.immo&&verE();return $('gTout').click()}
   if(d.vl){if(d.vl===vueL)return;vueL=d.vl;render();return glisseP(vueL==='faits'?1:-1)}if(d.do==='newL')return openL();
   if(d.l){const x=Pl.find(q=>q.id===d.l);if(x)openL(x);return}if(d.lf){const f=F.find(q=>q.id===d.lf),q=f&&P.find(q=>q.id===f.projet);if(q)openF(q,f);return}
   if(d.lt){const x=Pl.find(q=>q.id===d.lt);if(!x||b.disabled)return;b.disabled=true;b.setAttribute('aria-pressed',!x.fini);setTimeout(()=>db.doc('planning/'+x.id).update({fini:!x.fini}).catch(()=>{b.disabled=false;b.setAttribute('aria-pressed',!!x.fini)}),calme()?0:260);return}
@@ -802,9 +806,9 @@ function recap(){const L=['Récapitulatif ACS Inova, '+jour(today()),''];for(con
     for(const f of c.fs)L.push('  - '+jour(f.date)+' : '+eur(n(f.montant))+' '+[f.note,cat(f)].filter(Boolean).join(', '));for(const d of prets(p))L.push('  À rendre, '+d.x.nom+' : '+(d.fini?'rendu':eur(d.reste)+' ('+detail(d)+')'));for(const x of N.filter(q=>q.projet===p.id))L.push('  Note : '+x.texte);L.push('')}
   const g=N.filter(x=>!x.projet);if(Pl.length)L.push('Planning',...Pl.slice().sort((a,b)=>(a.debut||'9').localeCompare(b.debut||'9')).map(x=>'- '+[x.debut?jour(x.debut)+(x.fin?' au '+jour(x.fin):''):'Sans date',x.qui,x.quoi,lieu(x),x.prix?'prix '+eur(x.prix):'',x.av?'avance payée'+(x.avM?' '+eur(x.avM):'')+(x.avD?' le '+jour(x.avD):''):'',x.so?'solde payé'+(x.soM?' '+eur(x.soM):'')+(x.soD?' le '+jour(x.soD):''):'',x.fini?'terminé':''].filter(Boolean).join(', ')),'');if(g.length)L.push('Notes',...g.map(x=>'- '+x.texte+(x.date?' ('+jour(x.date)+(x.heure?' à '+hh(x.heure):'')+')':'')));return L.join('\n')}
 /* ---- sauvegarde complète : un .zip avec les données, un texte lisible et les photos ---- */
-let dl=null,Sv={},enSv=false,aRem=null;
+let dl=null,enSv=false,aRem=null;
 const COLS=['projets','factures','prets','notes','photos','ibans','planning','reglages'],etatS=t=>{$('gEtat').textContent=t};
-const derS=()=>{const d=n(Sv.date);$('gDer').textContent=d?'Dernière : '+jour(d)+'.':'Aucune sauvegarde pour le moment.';$('gDer').className=d&&Date.now()-d<8*864e5?'':'neg'};
+const derS=()=>{const d=n(Sv.date);$('gDer').textContent=d?'Dernière : '+jour(d)+'.':'Aucune sauvegarde pour le moment.';$('gDer').className=d&&Date.now()-d<30*864e5?'':'neg';if(pret())render()};
 const CRC=new Uint32Array(256).map((_,i)=>{for(let k=0;k<8;k++)i=i&1?0xEDB88320^(i>>>1):i>>>1;return i});
 const crc=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0};
 function zip(L){const d=new Date(),h=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),j=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),out=[],cen=[];let o=0,tc=0;
@@ -873,7 +877,7 @@ async function start(saved){derS();
     if(s.metadata?.fromCache&&!s.complet&&!s.docs.length&&!got[col]){if(col==='projets')P=null;if(col==='prets')T=null;if(col==='notes')N=null;if(col==='photos')G=null;if(col==='ibans')I=null;if(col==='planning')Pl=null}
     render();if(pret()&&saved){const v=saved;saved=null;if(v.did==='dProjet'&&v.v!==2)v.vals[2]='';if(v.did==='dProjet'||v.did==='dPlan'||v.did==='dNote'&&!v.o.projet||P.some(p=>p.id===v.o.projet)){open(v.did,v.o,v.vals,v.title,v.del)}}
   },()=>{clearTimeout(slow);msg="La connexion aux données est coupée. Ferme l'app et rouvre-la.";render()});
-  sub('projets',a=>P=a.sort((x,y)=>n(y.cree)-n(x.cree)));sub('factures',a=>F=a);sub('prets',a=>T=a);sub('notes',a=>N=a);sub('planning',a=>Pl=a);sub('photos',a=>G=a);db.collection('reglages').onSnapshot(q=>{for(const d of q.docs){if(d.id==='app')appliquer(d.data());if(d.id==='sauvegarde'){Sv=d.data();derS()}if(d.id==='entreprise'){Ent=d.data();if($('dEnt').open)ficheE()}}},()=>{});sub('ibans',a=>I=a.sort((x,y)=>n(x.cree)-n(y.cree)));
+  sub('projets',a=>P=a.sort((x,y)=>n(y.cree)-n(x.cree)));sub('factures',a=>F=a);sub('prets',a=>T=a);sub('notes',a=>N=a);sub('planning',a=>Pl=a);sub('photos',a=>G=a);db.collection('reglages').onSnapshot(q=>{if(!q.metadata?.fromCache)SvOk=true;for(const d of q.docs){if(d.id==='app')appliquer(d.data());if(d.id==='sauvegarde'){Sv=d.data();derS()}if(d.id==='entreprise'){Ent=d.data();if($('dEnt').open)ficheE()}}if(pret())render()},()=>{});sub('ibans',a=>I=a.sort((x,y)=>n(x.cree)-n(y.cree)));
 }
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S&&S.d.id!=='dIban'&&S.d.id!=='dImp'?{v:2,did:S.d.id,o:{id:S.id,projet:S.projet,photo:S.photo,cat:S.cat,date:S.date,mode:S.mode,solde:S.solde,av:S.av,so:S.so},vals:fields[S.d.id].map(f=>$(f).value),title:S.d.querySelector('h2').textContent,del:S.d.querySelector('.del').dataset.t}:{});
