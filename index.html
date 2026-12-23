@@ -833,7 +833,7 @@ for(const d of document.querySelectorAll('dialog:not(#dVue):not(#dDbl):not(.inst
   d.querySelector('.x').onclick=()=>{if(!S?.busy)close()};
   d.addEventListener('cancel',e=>{e.preventDefault();if(!S?.busy)close()});
   d.querySelector('[type=file]')?.addEventListener('change',e=>{const f=e.target.files[0];if(f&&S){S.file=f;S.up=null;S.blob=null;shot()}});
-  const x=d.querySelector('.del');x.onclick=()=>{if(S.busy)return;if(!x.dataset.sure){x.dataset.sure=1;x.textContent=d.id==='dVente'?'Confirmer : remettre en cours':d.id==='dProjet'?'Confirmer : supprimer aussi factures, photos et notes':'Confirmer la suppression';return}busy(del[d.id])};
+  const x=d.querySelector('.del');x.onclick=()=>{if(S.busy)return;if(!x.dataset.sure){x.dataset.sure=1;x.textContent=d.id==='dVente'?'Confirmer : remettre en cours':d.id==='dProjet'?'Confirmer : supprimer aussi factures, photos et notes, même chez ton comptable':d.id==='dFacture'&&okId(S.photo)?'Confirmer : ton comptable ne la verra plus':'Confirmer la suppression';return}busy(del[d.id])};
 }
 
 /* ---- menu du profil et réglages ---- */
