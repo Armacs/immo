@@ -5,7 +5,7 @@
 const URL0 = 'https://idttjormmcrlectveikt.supabase.co', CLE = 'sb_publishable_dC5h26hNNW2BGryFcvniDA_Q9_cPXEG';
 const lire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const ecrire = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* plein ou privé */ } };
-const COLS = ['projets', 'factures', 'prets', 'notes', 'photos', 'ibans', 'planning', 'reglages'];
+const COLS = ['projets', 'factures', 'prets', 'notes', 'photos', 'ibans', 'planning', 'reglages', 'depenses'];
 const err = (code, fr) => Object.assign(new Error(code), { code, ...(fr ? { fr } : {}) });
 
 /* ---- réseau ---- */
@@ -44,22 +44,25 @@ async function api(chemin, o = {}, ms) {
 
 /* ---- données : copie en mémoire, relue régulièrement ---- */
 const M = new Map(COLS.map(c => [c, new Map()])), ecoutes = new Map(COLS.map(c => [c, new Set()])), vus = new Map();
+const Cp = { dl: new Map(), acces: null }; let cpVu = '';
 let frais = false, complet = false, gen = 0, enCours = 0, lecture = null;
 const fige = o => { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(fige); } return o; };
 const cliche = c => { const m = { fromCache: !frais, hasPendingWrites: enCours > 0 }; return { docs: [...M.get(c)].map(([id, d]) => ({ id, exists: true, data: () => d, metadata: m })), size: M.get(c).size, empty: !M.get(c).size, metadata: m, complet: frais || complet }; };
 const dire = c => { vus.set(c, JSON.stringify([frais, [...M.get(c)]])); for (const f of ecoutes.get(c)) f(cliche(c)); };
-const copie = () => { if (S && (frais || complet)) ecrire('immo.copie', { uid: S.uid, d: Object.fromEntries(COLS.map(c => [c, [...M.get(c)]])) }); };
-{ const k = lire('immo.copie', null); if (k && S && k.uid === S.uid) { complet = true; for (const c of COLS) for (const [id, d] of k.d[c] || []) M.get(c).set(id, fige(d)); } }
+const copie = () => { if (S && (frais || complet)) ecrire('immo.copie', { uid: S.uid, d: Object.fromEntries(COLS.map(c => [c, [...M.get(c)]])), cpt: [[...Cp.dl], Cp.acces] }); };
+{ const k = lire('immo.copie', null); if (k && S && k.uid === S.uid) { complet = true; if (k.cpt) { Cp.dl = new Map(k.cpt[0]); Cp.acces = k.cpt[1]; } for (const c of COLS) for (const [id, d] of k.d[c] || []) M.get(c).set(id, fige(d)); } }
+async function tout(ch) { const L = []; for (let o = 0; ; o += 1000) { const j = await (await api(`${ch}&limit=1000&offset=${o}`)).json(); L.push(...j); if (j.length < 1000) return L; } }
 function charger() {
   return lecture ??= (async () => {
     try {
       for (;;) {
-        const g = gen, L = [];
-        for (let o = 0; ; o += 1000) { const j = await (await api(`/rest/v1/docs?select=col,id,data&order=col,id&limit=1000&offset=${o}`)).json(); L.push(...j); if (j.length < 1000) break; }
+        const g = gen, L = await tout('/rest/v1/docs?select=col,id,data&order=col,id');
         if (g !== gen || enCours) { await new Promise(r => setTimeout(r, 300)); continue; } // une écriture est passée entre-temps : relire
+        const [dl, ac] = await Promise.all([tout('/rest/v1/telecharges?select=photo,quand&order=photo'), api('/rest/v1/comptable?select=email,expire,actif_le').then(r => r.json())]);
+        Cp.dl = new Map(dl.map(x => [x.photo, x.quand])); Cp.acces = ac[0] || null;
         const N = new Map(COLS.map(c => [c, new Map()])); for (const x of L) N.get(x.col)?.set(x.id, fige(x.data));
         frais = true; for (const c of COLS) { M.set(c, N.get(c)); if (JSON.stringify([true, [...N.get(c)]]) !== vus.get(c)) dire(c); }
-        copie(); signerTout(); return;
+        copie(); signerTout(); { const v = JSON.stringify([[...Cp.dl], Cp.acces]); if (v !== cpVu) { cpVu = v; window.immo.surCompta?.(); } } return;
       }
     } finally { lecture = null; }
   })();
@@ -98,7 +101,7 @@ async function signer() {
   if (aSigner.size) minu ||= setTimeout(signer, 50);
 }
 const demander = id => { if (!bon(id) && !absentes.has(id)) { aSigner.add(id); minu ||= setTimeout(signer, 20); } };
-function signerTout() { for (const c of ['projets', 'factures', 'photos']) for (const d of M.get(c).values()) if (/^[\w-]+$/.test(d.photo || '')) demander(d.photo); }
+function signerTout() { for (const c of ['projets', 'factures', 'photos', 'depenses']) for (const d of M.get(c).values()) if (/^[\w-]+$/.test(d.photo || '')) demander(d.photo); }
 window.ph = id => { demander(id); return bon(id) || adr.get(id)?.[0] || VIDE; };
 window.phLire = id => api(`/storage/v1/object/authenticated/photos/${S.uid}/${id}`, {}, 60000).catch(e => ({ ok: false, status: e.status || 0 }));
 const assets = {
@@ -135,6 +138,7 @@ function montrerConnexion(mot) {
         if (!r.ok) { if (j.erreur === 'existe') { mot = ''; mode(false); throw { m: 'Un compte existe déjà. Connecte-toi.' }; } throw { m: j.erreur === 'mdp' ? 'Ce mot de passe est trop simple. Choisis-en un plus long.' : j.erreur === 'email' ? 'Cet e-mail n\'est pas valide.' : 'Le compte n\'a pas pu être créé. Réessaie.' }; } mode(false); }
       const j = await auth('token?grant_type=password', { email, password: mdp }), avant = lire('immo.copie', null);
       if (avant && avant.uid !== j.user.id) { ecrire('immo.copie', null); ecrire('immo.photos', null); adr.clear(); complet = false; for (const c of COLS) M.get(c).clear(); }
+      { const x = await appel(URL0 + '/rest/v1/rpc/compta_proprio', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + j.access_token, 'Content-Type': 'application/json' }, body: '{}' }); if (x.ok && /[0-9a-f-]{30}/.test(await x.text())) { location.href = 'comptable.html'; return; } }
       garder(j); ecrire('immo.connu', true); mot = ''; ferme(); pret(); charger().catch(() => {});
     } catch (x) { dit(x.m || (x.code === 'unavailable' ? 'Pas de connexion. Vérifie ton réseau.' : x.status === 429 ? 'Trop d\'essais. Attends quelques minutes.' : 'E-mail ou mot de passe incorrect.')); } finally { if (B.isConnected) { B.disabled = false; B.textContent = creer ? 'Créer mon compte' : 'Se connecter'; } }
   };
@@ -154,7 +158,11 @@ function verrou(auto) {
 }
 document.addEventListener('visibilitychange', () => { if (!cle || !S) return; if (document.hidden) { if (!ouvre && !ecran) sorti = Date.now(); } else if (sorti && Date.now() - sorti > 60000) { sorti = 0; verrou(true); } });
 function quitter(tout) { const r = S?.a; S = null; ecrire('immo.session', null); ecrire('immo.faceid', null); cle = null; if (tout) { ecrire('immo.copie', null); ecrire('immo.photos', null); if (r) appel(URL0 + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + r } }).catch(() => {}); return setTimeout(() => location.reload(), 300); } location.reload(); }
+async function fnC(o) { const t = await jeton(), r = await appel(URL0 + '/functions/v1/comptable', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(o) }), j = await r.json().catch(() => ({})); if (!r.ok) throw err(j.erreur || 'unavailable'); return j; }
 window.immo = {
+  compta: Cp, relire,
+  async inviter(email) { const j = await fnC({ action: 'inviter', email }); Cp.acces = { email: email.toLowerCase(), expire: new Date(Date.now() + 7 * 864e5).toISOString(), actif_le: Cp.acces?.email === email.toLowerCase() ? Cp.acces.actif_le : null }; copie(); window.immo.surCompta?.(); return new URL('comptable.html#' + j.jeton, location.href).href; },
+  async retirer() { await fnC({ action: 'retirer' }); Cp.acces = null; copie(); window.immo.surCompta?.(); },
   mail: () => S?.mail || '', verrouille: () => !!cle, quitter: () => quitter(true),
   possible: async () => { try { return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch { return false; } },
   async verrouiller(oui) {
