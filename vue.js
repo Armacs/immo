@@ -30,7 +30,7 @@ function voir(src, pdf) {
   document.body.append(d); ouvert = d; d.showModal(); x.blur(); return true;
 }
 // ce qu'il y a à montrer sous le doigt
-const cible = t => { const z = t.closest?.('.item,.lin,.shot,.ph2,.car'); if (!z || t.closest('button.ok2,.addph,.fl')) return null;
+const cible = t => { const z = t.closest?.('.item,.lin,.shot,.ph2,.car,.mp'); if (!z || t.closest('button.ok2,.addph,.fl')) return null;
   const pdf = z.querySelector('[data-z]'); if (pdf) return { s: pdf.dataset.z, pdf: true };
   let im = t.closest('img') || (z.matches('.ph2,.car') ? (c => c && c.children[Math.round(c.scrollLeft / Math.max(1, c.clientWidth))])(z.matches('.car') ? z : z.querySelector('.car')) : z.querySelector('img')); return im?.tagName === 'IMG' && im.src ? { s: im.currentSrc || im.src } : null; };
 let app = null;
