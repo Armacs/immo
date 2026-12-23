@@ -44,25 +44,26 @@ async function api(chemin, o = {}, ms) {
 
 /* ---- données : copie en mémoire, relue régulièrement ---- */
 const M = new Map(COLS.map(c => [c, new Map()])), ecoutes = new Map(COLS.map(c => [c, new Set()])), vus = new Map();
-const Cp = { dl: new Map(), acces: null }; let cpVu = '';
+const Cp = { dl: new Map(), liste: [] }; let cpVu = '';
 let frais = false, complet = false, gen = 0, enCours = 0, lecture = null;
 const fige = o => { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(fige); } return o; };
 const cliche = c => { const m = { fromCache: !frais, hasPendingWrites: enCours > 0 }; return { docs: [...M.get(c)].map(([id, d]) => ({ id, exists: true, data: () => d, metadata: m })), size: M.get(c).size, empty: !M.get(c).size, metadata: m, complet: frais || complet }; };
 const dire = c => { vus.set(c, JSON.stringify([frais, [...M.get(c)]])); for (const f of ecoutes.get(c)) f(cliche(c)); };
-const copie = () => { if (S && (frais || complet)) ecrire('immo.copie', { uid: S.uid, d: Object.fromEntries(COLS.map(c => [c, [...M.get(c)]])), cpt: [[...Cp.dl], Cp.acces] }); };
-{ const k = lire('immo.copie', null); if (k && S && k.uid === S.uid) { complet = true; if (k.cpt) { Cp.dl = new Map(k.cpt[0]); Cp.acces = k.cpt[1]; } for (const c of COLS) for (const [id, d] of k.d[c] || []) M.get(c).set(id, fige(d)); } }
+const copie = () => { if (S && (frais || complet)) ecrire('immo.copie', { uid: S.uid, d: Object.fromEntries(COLS.map(c => [c, [...M.get(c)]])), cpt2: [[...Cp.dl], Cp.liste] }); };
+{ const k = lire('immo.copie', null); if (k && S && k.uid === S.uid) { complet = true; if (k.cpt2) { Cp.dl = new Map(k.cpt2[0]); Cp.liste = k.cpt2[1]; } for (const c of COLS) for (const [id, d] of k.d[c] || []) M.get(c).set(id, fige(d)); } }
 async function tout(ch) { const L = []; for (let o = 0; ; o += 1000) { const j = await (await api(`${ch}&limit=1000&offset=${o}`)).json(); L.push(...j); if (j.length < 1000) return L; } }
+const lireCpt = () => api('/rest/v1/comptable?select=id,email,expire,actif_le&order=place').then(r => r.json());
 function charger() {
   return lecture ??= (async () => {
     try {
       for (;;) {
         const g = gen, L = await tout('/rest/v1/docs?select=col,id,data&order=col,id');
         if (g !== gen || enCours) { await new Promise(r => setTimeout(r, 300)); continue; } // une écriture est passée entre-temps : relire
-        const [dl, ac] = await Promise.all([tout('/rest/v1/telecharges?select=photo,quand&order=photo'), api('/rest/v1/comptable?select=email,expire,actif_le').then(r => r.json())]);
-        Cp.dl = new Map(dl.map(x => [x.photo, x.quand])); Cp.acces = ac[0] || null;
+        const [dl, ac] = await Promise.all([tout('/rest/v1/telecharges?select=photo,quand,comptable&order=photo,comptable'), lireCpt()]);
+        Cp.dl = new Map(); for (const x of dl) Cp.dl.has(x.photo) ? Cp.dl.get(x.photo).push(x) : Cp.dl.set(x.photo, [x]); Cp.liste = ac;
         const N = new Map(COLS.map(c => [c, new Map()])); for (const x of L) N.get(x.col)?.set(x.id, fige(x.data));
         frais = true; for (const c of COLS) { M.set(c, N.get(c)); if (JSON.stringify([true, [...N.get(c)]]) !== vus.get(c)) dire(c); }
-        copie(); signerTout(); { const v = JSON.stringify([[...Cp.dl], Cp.acces]); if (v !== cpVu) { cpVu = v; window.immo.surCompta?.(); } } return;
+        copie(); signerTout(); { const v = JSON.stringify([[...Cp.dl], Cp.liste]); if (v !== cpVu) { cpVu = v; window.immo.surCompta?.(); } } return;
       }
     } finally { lecture = null; }
   })();
@@ -160,9 +161,9 @@ document.addEventListener('visibilitychange', () => { if (!cle || !S) return; if
 function quitter(tout) { const r = S?.a; S = null; ecrire('immo.session', null); ecrire('immo.faceid', null); cle = null; if (tout) { ecrire('immo.copie', null); ecrire('immo.photos', null); if (r) appel(URL0 + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + r } }).catch(() => {}); return setTimeout(() => location.reload(), 300); } location.reload(); }
 async function fnC(o) { const t = await jeton(), r = await appel(URL0 + '/functions/v1/comptable', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(o) }), j = await r.json().catch(() => ({})); if (!r.ok) throw err(j.erreur || 'unavailable'); return j; }
 window.immo = {
-  compta: Cp, relire,
-  async inviter(email) { const j = await fnC({ action: 'inviter', email }); Cp.acces = { email: email.toLowerCase(), expire: new Date(Date.now() + 7 * 864e5).toISOString(), actif_le: Cp.acces?.email === email.toLowerCase() ? Cp.acces.actif_le : null }; copie(); window.immo.surCompta?.(); return new URL('comptable.html#' + j.jeton, location.href).href; },
-  async retirer() { await fnC({ action: 'retirer' }); Cp.acces = null; copie(); window.immo.surCompta?.(); },
+  compta: Cp, relire, jeton,
+  async inviter(email) { const j = await fnC({ action: 'inviter', email }); try { Cp.liste = await lireCpt(); copie(); window.immo.surCompta?.(); } catch { /* relu plus tard */ } return new URL('comptable.html#' + j.jeton, location.href).href; },
+  async retirer(id) { await fnC({ action: 'retirer', id }); Cp.liste = Cp.liste.filter(c => c.id !== id); copie(); window.immo.surCompta?.(); },
   mail: () => S?.mail || '', verrouille: () => !!cle, quitter: () => quitter(true),
   possible: async () => { try { return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch { return false; } },
   async verrouiller(oui) {

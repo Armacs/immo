@@ -1,5 +1,5 @@
 // Garde la dernière version de l'app pour l'ouvrir sans réseau. Le réseau passe toujours en premier.
-const N = 'immo-app', F = ['./', 'index.html', 'base.js', 'manifest.webmanifest', 'icone-180.png'];
+const N = 'immo-app', F = ['./', 'index.html', 'base.js', 'vue.js', 'manifest.webmanifest', 'icone-180.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(N).then(c => c.addAll(F))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

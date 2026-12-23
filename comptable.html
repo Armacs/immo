@@ -20,7 +20,7 @@ header{display:flex;align-items:center;gap:12px;margin-bottom:18px}header div{fl
 .filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.filtros button[aria-pressed=true]{background:#f3f3f4;color:#141517}select{min-height:44px;border:1px solid var(--line);border-radius:12px;background:#2a2d32;padding:0 12px;max-width:100%}
 section{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:14px;margin-bottom:14px}.cab{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .lin{display:flex;align-items:center;gap:12px;padding:10px;background:var(--in);border-left:4px solid var(--red)}.lin.ok{border-left-color:#35b56a}.cab+.lin{border-radius:12px 12px 0 0}.lin:last-child{border-radius:0 0 12px 12px}.cab+.lin:last-child{border-radius:12px}.lin+.lin{border-top:1px solid #383c43}
-.mini{flex:none;width:58px;height:58px;border-radius:9px;object-fit:cover;background:#111;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--dim);text-decoration:none}.mini{overflow:hidden}.mini img{width:58px;height:58px;object-fit:cover;border-radius:9px;display:block}
+.mini{flex:none;width:58px;height:58px;border-radius:9px;object-fit:cover;background:#111;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--dim);text-decoration:none}.mini{overflow:hidden;padding:0;min-height:0;border:0}.lin button.mini{width:58px}.mini img{width:58px;height:58px;object-fit:cover;border-radius:9px;display:block}
 .txt{flex:1}.txt b{display:block;overflow-wrap:anywhere}.est{font-size:14px;font-weight:600;color:var(--red)}.ok .est{color:var(--ok)}.val{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ec{min-height:80vh;display:grid;place-items:center}.ec form{width:100%;max-width:380px;display:grid;gap:12px;text-align:center}.ec img{width:84px;border-radius:20px;margin:0 auto}.ec input{height:52px;border:1px solid var(--line);border-radius:14px;background:#212327;padding:0 16px;width:100%}.ec button{min-height:52px}
 @media(max-width:560px){.lin{flex-wrap:wrap}.lin button{width:100%}}
@@ -29,6 +29,7 @@ section{border:1px solid var(--line);border-radius:18px;background:var(--card);p
 <body>
 <main id="m"><p class="dim">A carregar…</p></main>
 <noscript>Esta página precisa de JavaScript.</noscript>
-<script src="comptable.js?v=2"></script>
+<script src="vue.js?v=1"></script>
+<script src="comptable.js?v=3"></script>
 </body>
 </html>

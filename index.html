@@ -27,7 +27,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="base.js"></script>
+<script src="base.js"></script><script src="vue.js" defer></script>
 </head>
 <body>
 <style>
@@ -218,6 +218,7 @@ dialog:not(#dVue)::after{content:"";display:block;height:var(--bas,0px)}
 .pdf{font-size:13px;font-weight:700;letter-spacing:.02em}.res2{display:flex;align-items:center;gap:12px;padding:13px 14px;margin-bottom:12px;border:1px solid #3d4148;border-radius:20px;background:#1b1d20}.res2 b{display:block;font-weight:600}.res2.new{border-color:#8f3238;background:#2a1a1d}.res2 span:last-child{flex:1}
 .voir{display:block;text-align:center;margin:-4px 0 14px;color:#8fb4ff;font-weight:500;text-decoration:none;min-height:36px;line-height:36px}
 #dFacture .shot img{max-height:190px}#dDbl{background:#0f1011}#dDbl .corps{display:grid;gap:12px;min-height:100%;align-content:center;text-align:center;max-width:420px;margin:0 auto}#dDbl h2{font-size:23px;font-weight:600}#dDbl .ico{margin:0 auto;width:60px;height:60px;border-radius:19px}#dDbl .ico svg{width:30px;height:30px}#dDbl .list{text-align:left}#dDbl .item{padding:12px 14px;display:flex;align-items:center;gap:12px;width:100%}#dDbl .item img{width:74px;height:74px}
+.oeil{flex:none;min-height:40px;padding:0 13px;border-radius:12px;background:#22365c;color:#a9c6ff;font-weight:600;font-size:15px}#dPage{background:#141517;overflow:hidden}@media(min-width:620px){#dPage{height:88vh}}#dPage iframe{display:block;width:100%;height:calc(100% - 58px);border:0;background:#141517}#dPage .pt2{display:flex;align-items:center;gap:10px;height:58px;padding:0 14px;border-bottom:1px solid #3d4148}#dPage .pt2 span{flex:1;font-size:15.5px;line-height:1.25;overflow:hidden}#dPage .pt2 b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dPage .x{width:44px;height:44px;border:1px solid #50555d;border-radius:15px;background:#33363c;color:#ff4b4b;display:grid;place-items:center;padding:0}
 /* bilan */
 .hb strong{font-size:clamp(38px,12.5vw,60px)}.hb strong small{font-size:.5em;letter-spacing:0}
 .hb .bar{height:18px;border-radius:9px;margin:20px 0 14px}
@@ -367,7 +368,9 @@ input:not([type=file]){width:100%;height:54px;border:1px solid var(--line);borde
 
 <dialog id="dDbl" aria-labelledby="dDblT"><div class="corps"><span class="ico g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.500 20h19zM12 10v4M12 17v.100"/></svg></span><h2 id="dDblT">Tu l'as peut-être déjà mise</h2><p class="dim" id="dblP"></p><div class="list" id="dblL"></div><button type="button" class="btn acc" id="dblNon">C'est la même, ne pas ajouter</button><button type="button" class="btn soft" id="dblOui">C'est une autre, l'ajouter</button></div></dialog>
 
-<dialog id="dCpt" class="inst" aria-label="Accès du comptable"><div class="corps"><div class="head"><span class="ico b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0"/></svg></span><h2>Mon comptable</h2><button type="button" class="x">Fermer</button></div>
+<dialog id="dPage" aria-label="Page du comptable"><div class="pt2"><span><b id="pgN"></b><span class="dim">Ce que voit ton comptable</span></span><button type="button" class="x" aria-label="Fermer"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div id="pgC" style="height:100%"></div></dialog>
+
+<dialog id="dCpt" class="inst" aria-label="Accès du comptable"><div class="corps"><div class="head"><span class="ico b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0"/></svg></span><h2>Accès comptable</h2><button type="button" class="x">Fermer</button></div>
 <div id="cptC"></div><p class="err" id="cptE" role="alert" hidden></p></div></dialog>
 
 <dialog id="dVue" aria-label="Photos du projet"><div class="vb"><button type="button" id="vX">Fermer</button><span class="num" id="vN"></span><button type="button" id="vDel">Supprimer</button></div><div class="car" id="vCar"></div></dialog>
@@ -524,17 +527,19 @@ const vPlan=()=>`${Pl.length||F.length?`<input id="qPlan" class="cher" type="sea
 // --- compta : les justificatifs pour le comptable, rouges tant qu'il ne les a pas téléchargés
 let vueC='projets';
 const DEP={ess:['Essence','essence'],res:['Restaurant','resto'],aut:['Autre dépense','ticket']},montF=f=>n(f.montant)?eur(n(f.montant)):'Montant à ajouter';
-const Cpt=()=>window.immo?.compta||{dl:new Map(),acces:null},estNew=f=>okId(f.photo)&&!Cpt().dl.has(f.photo);
-const etatF=f=>!okId(f.photo)?['sans','Ajoute la photo']:estNew(f)?['new','À télécharger']:['ok','Téléchargée le '+jc(iso(Date.parse(Cpt().dl.get(f.photo))))];
-const vigF=f=>okId(f.photo)&&!f.pdf?`<img src="${ph(f.photo)}" alt="" loading="lazy">`:`<span class="ph ${f.pdf?'pdf':''}">${f.pdf?'PDF':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>'}</span>`;
+const Cpt=()=>window.immo?.compta||{dl:new Map(),liste:[]},estNew=f=>okId(f.photo)&&!Cpt().dl.has(f.photo);
+const etatF=f=>!okId(f.photo)?['sans','Ajoute la photo']:estNew(f)?['new','À télécharger']:['ok',ditDl(Cpt().dl.get(f.photo))];
+// avec deux comptables, dit lequel l'a prise
+const court=c=>c.email.split('@')[0],ditDl=a=>{const A=Cpt().liste,q=jc(iso(Math.max(...a.map(x=>Date.parse(x.quand)))));if(A.length<2)return'Téléchargée le '+q;const w=A.filter(c=>a.some(x=>x.comptable===c.id));return w.length===A.length?'Téléchargée par les deux':w.length?`Téléchargée par ${esc(court(w[0]))} le ${q}`:'Téléchargée le '+q};
+const vigF=f=>okId(f.photo)&&!f.pdf?`<img src="${ph(f.photo)}" alt="" loading="lazy">`:`<span class="ph ${f.pdf?'pdf':''}"${f.pdf&&okId(f.photo)?` data-z="${ph(f.photo)}"`:''}>${f.pdf?'PDF':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>'}</span>`;
 const itemC=(f,dep)=>{const[k,t]=etatF(f);return`<button class="item" data-cf="${esc(f.id)}" data-dep="${dep?1:''}">${vigF(f)}<span><em style="font-weight:500">${esc(f.note||(dep?DEP[f.cat]?.[0]:cat(f))||(dep?'Dépense':'Facture'))}</em><em class="dim small">${esc(jour(n(f.date)))}</em><em class="et2 ${k}"><i></i>${t}</em></span><span class="num ${n(f.montant)?'':'dim small'}" style="font-weight:500">${n(f.montant)?eur(n(f.montant)):'Montant ?'}</span></button>`};
 const parJ=a=>a.sort((x,y)=>n(y.date)-n(x.date)),nbN=a=>{const k=a.filter(estNew).length;return k?`${k} nouvelle${k>1?'s':''}`:''};
 function vCompta(){const t=[...F.filter(f=>P.some(p=>p.id===f.projet)),...Dp],k=t.filter(estNew).length,av=t.filter(f=>okId(f.photo)).length,v=vueC==='projets',nf=t.length-Dp.length;
   const gr=v?P.map(p=>[p,parJ(F.filter(f=>f.projet===p.id))]).filter(x=>x[1].length).map(([p,a])=>sct(a.some(estNew)?'g':'b','maison',esc(p.nom),nbN(a),`<div class="list">${a.map(f=>itemC(f)).join('')}</div>`)).join('')
     :Object.entries(DEP).map(([c,[t,i]])=>{const a=parJ(Dp.filter(f=>(DEP[f.cat]?f.cat:'aut')===c));return a.length?sct(a.some(estNew)?'g':'t',i,t,nbN(a)||eur(a.reduce((s,f)=>s+n(f.montant),0)),`<div class="list">${a.map(f=>itemC(f,1)).join('')}</div>`):''}).join('');
-  const A=Cpt().acces,sit=!A?'Donne-lui un accès à cette page seulement.':A.actif_le?A.email:'Invitation en attente : '+A.email;
-  return(av?`<div class="res2 ${k?'new':''}">${ico(k?'g':'o',k?'dos':'coche')}<span><b>${k?`${k} à télécharger`:'Tout est téléchargé'}</b><span class="dim small">${k?'par ton comptable':'Ton comptable a tout récupéré'}</span></span></div>`:'')
-  +`<div class="sub" role="group" aria-label="Type de justificatifs"><button data-vc="projets" aria-pressed="${v}">Projets<span>${nf}</span></button><button data-vc="depenses" aria-pressed="${!v}">Dépenses<span>${Dp.length}</span></button></div><div class="pan">${gr||`<div class="empty">${ico('b',v?'dos':'essence')}<h2>${v?'Aucune facture':'Aucune dépense'}</h2><p>${v?'Prends une facture en photo, choisis le projet, et ton comptable la voit.':'Essence, restaurant : prends le ticket en photo.'}</p><button class="btn acc" data-do="newC">${v?'Ajouter une facture':'Ajouter un ticket'}</button></div>`}${sct('k','moi','Mon comptable','',`<p class="dim" style="overflow-wrap:anywhere">${esc(sit)}</p><button class="btn soft" data-do="cpt" style="margin-top:10px">${A?'Gérer son accès':'Donner un accès'}</button>`)}</div>`}
+  
+  return(av?`<div class="res2 ${k?'new':''}">${ico(k?'g':'o',k?'dos':'coche')}<span><b>${k?`${k} à télécharger`:'Tout est téléchargé'}</b><span class="dim small">${k?Cpt().liste.length>1?'par tes comptables':'par ton comptable':'Tout a été récupéré'}</span></span></div>`:'')
+  +`<div class="sub" role="group" aria-label="Type de justificatifs"><button data-vc="projets" aria-pressed="${v}">Projets<span>${nf}</span></button><button data-vc="depenses" aria-pressed="${!v}">Dépenses<span>${Dp.length}</span></button></div><div class="pan">${gr||`<div class="empty">${ico('b',v?'dos':'essence')}<h2>${v?'Aucune facture':'Aucune dépense'}</h2><p>${v?'Prends une facture en photo, choisis le projet, et ton comptable la voit.':'Essence, restaurant : prends le ticket en photo.'}</p><button class="btn acc" data-do="newC">${v?'Ajouter une facture':'Ajouter un ticket'}</button></div>`}${sct('k','moi',Cpt().liste.length>1?'Mes comptables':'Mon comptable',Cpt().liste.length?Cpt().liste.length+' / 2':'',(Cpt().liste.length?`<div class="list">${Cpt().liste.map(c=>`<div class="lig">${ico('b','moi',1)}<span class="lt">${esc(c.email)}<span class="dim small">${c.actif_le?'Accès actif':'Invitation en attente'}</span></span><button class="oeil" data-page="${esc(c.id)}" aria-label="Voir la page de ${esc(c.email)}">Voir sa page</button></div>`).join('')}</div>`:'<p class="dim">Donne-lui un accès à cette page seulement.</p>')+`<button class="btn soft" data-do="cpt" style="margin-top:10px">${Cpt().liste.length?'Gérer les accès':'Donner un accès'}</button>`)}</div>`}
 // même facture déjà enregistrée : même photo, ou même montant avec un autre point commun
 // ressemblance de deux images réduites à 32 × 32 gris : 1 = identiques
 const proche=(a,b)=>{const N=a.length-1;let sa=0,sb=0,aa=0,bb=0,ab=0;for(let i=1;i<=N;i++){const x=parseInt(a[i],16),y=parseInt(b[i],16);sa+=x;sb+=y;aa+=x*x;bb+=y*y;ab+=x*y}const v=Math.sqrt((aa-sa*sa/N)*(bb-sb*sb/N));return v>0?(ab-sa*sb/N)/v:0};
@@ -684,8 +689,8 @@ const err=t=>{const e=S.d.querySelector('.err');e.textContent=t||'';e.hidden=!t}
 const estPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');
 function shot(){const l=S.d.querySelector('.shot');if(!l)return;const s=l.querySelector('.ps');
   if(S.url)URL.revokeObjectURL(S.url);S.url=S.file?URL.createObjectURL(S.file):null;
-  const pdf=S.file?estPdf(S.file):S.pdf,v=S.d.querySelector('.voir');if(v){v.hidden=!!S.file||!okId(S.photo);if(!v.hidden)v.href=ph(S.photo)}
-  const u=S.url||(okId(S.photo)?ph(S.photo):null);l.classList.toggle('has',!!u);if(u&&pdf){s.innerHTML='<b class="pdf" style="font-size:22px">PDF</b><br><small></small>';s.lastChild.textContent=(S.file?.name||'Document enregistré').slice(0,60)+' · toucher pour changer';return}
+  const pdf=S.file?estPdf(S.file):S.pdf,v=S.d.querySelector('.voir');
+  const u=S.url||(okId(S.photo)?ph(S.photo):null);if(v){v.hidden=!u;if(u){v.href=u;v.dataset.pdf=pdf?'1':'';v.textContent=pdf?'Ouvrir le PDF':'Voir en grand'}}l.classList.toggle('has',!!u);if(u&&pdf){s.innerHTML='<b class="pdf" style="font-size:22px">PDF</b><br><small></small>';s.lastChild.textContent=(S.file?.name||'Document enregistré').slice(0,60)+' · toucher pour changer';return}
   s.innerHTML=u?'<img alt=""><small>Toucher pour changer la photo</small>':(S.d.id==='dFacture'?'Photo de la facture':'Photo du bien')+'<br><small>Prendre ou choisir une photo'+(S.d.id==='dFacture'?', ou un PDF':'')+'</small>';if(u)s.querySelector('img').src=u}
 function open(did,o,vals,title,del){
   S={d:$(did),busy:false,...o};fields[did].forEach((f,i)=>$(f).value=vals[i]??'');
@@ -738,7 +743,7 @@ $('vPrix').addEventListener('input',preview);
 view.addEventListener('click',e=>{const b=e.target.closest('button,[data-i],[data-go]');if(!b)return;const d=b.dataset,p=cur();
   if(d.fl){const c=b.parentNode.querySelector('.car');c.scrollTo({left:(pos(c)+ +d.fl)*c.clientWidth,behavior:'smooth'});return}
   if('i'in d){if(p)return voir(p,+d.i);return go(b.closest('[data-go]').dataset.go)}
-  if(d.vc){if(d.vc===vueC)return;vueC=d.vc;render();return glisseP(vueC==='depenses'?1:-1)}if(d.do==='newC')return openC2();if(d.do==='cpt')return ouvreCpt();
+  if(d.vc){if(d.vc===vueC)return;vueC=d.vc;render();return glisseP(vueC==='depenses'?1:-1)}if(d.do==='newC')return openC2();if(d.do==='cpt')return ouvreCpt();if(d.page)return voirPage(d.page);
   if(d.cf){const f=(d.dep?Dp:F).find(q=>q.id===d.cf);if(f)openF(P.find(q=>q.id===f.projet),f,!!d.dep,true);return}
   if('sauve'in d){$('gEtat').textContent='';$('dReg').showModal();window.immo&&verE();return $('gTout').click()}
   if(d.vl){if(d.vl===vueL)return;vueL=d.vl;render();return glisseP(vueL==='faits'?1:-1)}if(d.do==='newL')return openL();
@@ -828,7 +833,7 @@ const del={
  dFacture:async s=>{await db.doc((s.dep?'depenses/':'factures/')+s.id).delete();rm(s.photo)},
  dVente:s=>db.doc('projets/'+s.projet).update({vente:null,dateVente:null})
 };
-for(const d of document.querySelectorAll('dialog:not(#dVue):not(#dDbl):not(.inst)')){
+for(const d of document.querySelectorAll('dialog:not(#dVue):not(#dDbl):not(#dPage):not(.inst)')){
   d.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if(S&&!S.busy)save[d.id]()});
   d.querySelector('.x').onclick=()=>{if(!S?.busy)close()};
   d.addEventListener('cancel',e=>{e.preventDefault();if(!S?.busy)close()});
@@ -862,15 +867,18 @@ $('eTout').onclick=async e=>{const b=e.currentTarget;dit(b,await copier(lignesE(
 $('eMod').onclick=()=>open('dInfos',{id:'entreprise'},[Ent.nom??'ACS Inova',Ent.nif,Ent.certidao,Ent.certidao2,Ent.adresse,Ent.tel,Ent.mail,groupe(Ent.iban??'')],'Modifier les infos',null);
 /* ---- accès du comptable ---- */
 const cptErr=t=>{$('cptE').textContent=t||'';$('cptE').hidden=!t};
-function dessineCpt(lien){const A=Cpt().acces;cptErr('');$('cptC').innerHTML=lien?`<p style="margin-bottom:10px"><b>Son lien est prêt.</b> Envoie-le à ton comptable : il choisira son mot de passe lui-même.</p><p class="dim small" style="margin-bottom:14px">Le lien marche une seule fois, pendant 7 jours. Envoie-le seulement à lui.</p><button type="button" class="btn acc" data-a="part">Envoyer le lien</button><button type="button" class="btn soft" data-a="copie" style="margin-top:10px">Copier le lien</button>`
-  :A?`<div class="list" style="margin-bottom:14px">${lig('b','moi',esc(A.email),A.actif_le?'Accès actif depuis le '+jour(Date.parse(A.actif_le)):A.expire&&Date.parse(A.expire)>Date.now()?"Il n'a pas encore ouvert son lien":'Son lien a expiré','')}</div><p class="dim small" style="margin-bottom:14px">Il voit seulement les photos de la page Compta, avec le montant, la date et le nom du projet. Rien d'autre.</p><button type="button" class="btn soft" data-a="refaire">${A.actif_le?'Il a perdu son mot de passe':'Refaire un lien'}</button><button type="button" class="del" data-a="ret">Couper son accès</button>`
-  :`<p style="margin-bottom:12px">Ton comptable aura sa propre page, en portugais. Il pourra seulement voir et télécharger les photos de la page Compta.</p><label class="f"><span>Son e-mail</span><input id="cptM" type="email" autocomplete="off" autocapitalize="none" autocorrect="off"></label><button type="button" class="btn acc" data-a="inv">Créer son lien</button>`}
+function dessineCpt(lien){const A=Cpt().liste;cptErr('');$('cptC').innerHTML=lien?`<p style="margin-bottom:10px"><b>Son lien est prêt.</b> Envoie-le à ton comptable : il choisira son mot de passe lui-même.</p><p class="dim small" style="margin-bottom:14px">Le lien marche une seule fois, pendant 7 jours. Envoie-le seulement à lui.</p><button type="button" class="btn acc" data-a="part">Envoyer le lien</button><button type="button" class="btn soft" data-a="copie" style="margin-top:10px">Copier le lien</button><button type="button" class="btn soft" data-a="retour" style="margin-top:10px">Terminé</button>`
+  :A.map(c=>`<div class="sct" style="margin:0 0 14px"><div class="list" style="margin-bottom:10px">${lig('b','moi',esc(c.email),c.actif_le?'Accès actif depuis le '+jour(Date.parse(c.actif_le)):c.expire&&Date.parse(c.expire)>Date.now()?"Il n'a pas encore ouvert son lien":'Son lien a expiré','')}</div><button type="button" class="btn soft" data-a="refaire" data-id="${esc(c.id)}">${c.actif_le?'Il a perdu son mot de passe':'Refaire un lien'}</button><button type="button" class="del" data-a="ret" data-id="${esc(c.id)}">Couper son accès</button></div>`).join('')
+  +(A.length<2?`<div class="sct" style="margin:0 0 14px">${A.length?'<p style="margin-bottom:12px;font-weight:600">Ajouter un deuxième comptable</p>':'<p style="margin-bottom:12px">Ton comptable aura sa propre page, en portugais. Tu peux donner un accès à deux comptables.</p>'}<label class="f"><span>Son e-mail</span><input id="cptM" type="email" autocomplete="off" autocapitalize="none" autocorrect="off"></label><button type="button" class="btn acc" data-a="inv">Créer son lien</button></div>`:'')+`<p class="dim small">Ils voient seulement les photos de la page Compta, avec le montant, la date et le nom du projet. Rien d'autre.</p>`}
+// la page du comptable, en lecture seule, avec la connexion du propriétaire
+function voirPage(id){const c=Cpt().liste.find(x=>x.id===id);if(!c)return;$('pgN').textContent=c.email;const f=document.createElement('iframe');f.title='Page du comptable';f.src='comptable.html?voir='+encodeURIComponent(id);$('pgC').replaceChildren(f);$('dPage').showModal();document.activeElement?.blur()}
+$('dPage').querySelector('.x').onclick=()=>$('dPage').close();$('dPage').addEventListener('close',()=>$('pgC').replaceChildren());
 let lienC='';function ouvreCpt(){lienC='';dessineCpt();$('dCpt').showModal();document.activeElement?.blur()}
-async function invite(email,b){const t=b.textContent;b.disabled=true;b.textContent='Un instant…';cptErr('');try{lienC=await immo.inviter(email);dessineCpt(lienC)}catch(e){cptErr({email:"Cet e-mail n'est pas valide.",meme:"C'est ton propre e-mail. Mets celui de ton comptable."}[e?.code]||"Ça n'a pas marché. Vérifie ta connexion et réessaie.");b.disabled=false;b.textContent=t}}
+async function invite(email,b){const t=b.textContent;b.disabled=true;b.textContent='Un instant…';cptErr('');try{lienC=await immo.inviter(email);dessineCpt(lienC)}catch(e){cptErr({email:"Cet e-mail n'est pas valide.",meme:"C'est ton propre e-mail. Mets celui de ton comptable.",complet:'Tu as déjà deux comptables. Coupe un accès avant.'}[e?.code]||"Ça n'a pas marché. Vérifie ta connexion et réessaie.");b.disabled=false;b.textContent=t}}
 $('cptC').onclick=async e=>{const b=e.target.closest('button'),a=b?.dataset.a;if(!a)return;
-  if(a==='inv')return invite($('cptM').value.trim(),b);if(a==='refaire')return invite(Cpt().acces.email,b);
+  if(a==='inv')return invite($('cptM').value.trim(),b);const c=Cpt().liste.find(x=>x.id===b.dataset.id);if(a==='refaire')return c&&invite(c.email,b);if(a==='retour'){lienC='';return dessineCpt()}
   if(a==='copie')return dit(b,await copier(lienC));if(a==='part'){try{if(!navigator.share)throw 0;await navigator.share({text:'Olá! Aqui está o seu acesso aos documentos da ACS INOVA. O link funciona uma única vez, durante 7 dias:\n'+lienC})}catch(x){if(x?.name!=='AbortError')dit(b,await copier(lienC))}return}
-  if(a==='ret'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmer : couper son accès';return}b.disabled=true;try{await immo.retirer();dessineCpt()}catch{cptErr("Ça n'a pas marché. Réessaie.");b.disabled=false}}};
+  if(a==='ret'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmer : couper son accès';return}b.disabled=true;try{await immo.retirer(b.dataset.id);dessineCpt()}catch{cptErr("Ça n'a pas marché. Réessaie.");b.disabled=false}}};
 if(window.immo)immo.surCompta=()=>{if(!pret())return;render();if($('dCpt').open&&!lienC&&!$('cptM'))dessineCpt()};
 function recap(){const L=['Récapitulatif ACS Inova, '+jour(today()),''];for(const p of P){const c=calc(p);L.push(p.nom+(p.adresse?', '+p.adresse:''),'Achat : '+eur(n(p.achat))+(p.dateAchat?' le '+jour(p.dateAchat):''),'Budget travaux : '+eur(trv(p)),'Factures : '+eur(c.fac));
     if(p.vise)L.push('Prix de revente visé : '+eur(p.vise));if(c.vendu)L.push('Vendu : '+eur(p.vente)+' le '+jour(p.dateVente),benL(c.ben)+' : '+sgn(c.ben));
