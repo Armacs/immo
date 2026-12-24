@@ -31,7 +31,7 @@ function voir(src, pdf) {
   document.body.append(d); ouvert = d; d.showModal(); x.blur(); return true;
 }
 // ce qu'il y a à montrer sous le doigt
-const cible = t => { const z = t.closest?.('.item,.lin,.shot,.ph2,.car,.mp'); if (!z || t.closest('button.ok2,.addph,.fl')) return null;
+const cible = t => { const z = t.closest?.('.item,.lin,.shot,.ph2,.car,.mp,.ah2,.phA'); if (!z || t.closest('button.ok2,.addph,.fl')) return null;
   const pdf = z.querySelector('[data-z]'); if (pdf) return { s: pdf.dataset.z, pdf: true };
   let im = t.closest('img') || (z.matches('.ph2,.car') ? (c => c && c.children[Math.round(c.scrollLeft / Math.max(1, c.clientWidth))])(z.matches('.car') ? z : z.querySelector('.car')) : z.querySelector('img')); return im?.tagName === 'IMG' && im.src ? { s: im.currentSrc || im.src } : null; };
 let app = null;
@@ -43,7 +43,7 @@ document.addEventListener('contextmenu', e => { if (e.pointerType !== 'mouse' &&
 // après un appui long, le relâchement ne doit ni ouvrir la fiche ni la galerie ; un simple toucher sur la miniature l'ouvre en grand
 document.addEventListener('click', e => {
   if (Date.now() - dernier < 500 && !ouvert?.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
-  const v = e.target.closest?.('.item img,.item [data-z],.mini,.voir'); if (!v) return; const c = v.matches('.voir') ? { s: v.href, pdf: v.dataset.pdf === '1' } : cible(v);
+  const v = e.target.closest?.('.item img,.item [data-z],.mini,.voir,.phA img'); if (!v) return; const c = v.matches('.voir') ? { s: v.href, pdf: v.dataset.pdf === '1' } : cible(v);
   if (c && voir(c.s, c.pdf)) { e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 window.voirImage = voir;
