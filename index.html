@@ -264,6 +264,11 @@ select{width:100%;height:50px;padding:0 38px 0 14px;border:1px solid var(--line)
 .qn button{padding:0 2px}.qn button span{margin-left:4px;padding:1px 6px;font-size:14px}
 .cf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cf select{min-width:0;width:100%;text-overflow:ellipsis}.cn{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 4px}.cn button{min-height:44px;padding:0 6px;font-weight:600;color:#8ab4ff}.cn [hidden],.ct[hidden]{display:none}
 .ct .ibt>span:last-child>span{display:block}.ct .mt{font-size:15px;line-height:1.35;margin:2px 0;color:#c9ccd1}.ct .ap{flex:none;display:flex;align-items:center;justify-content:center;min-height:44px;min-width:96px;padding:0 14px;border-radius:11px;background:#1f7a45;color:#fff;font-weight:600;text-decoration:none}.ct .ap:active{background:#2a9457}
+/* enregistrer : clair ; supprimer : discret, rouge plein seulement pour confirmer */
+.btn.acc{background:#f3f3f4;color:#141517}form>.btn.acc{min-height:58px;border-radius:20px;font-size:18px;font-weight:600;transition:transform .12s,background .12s}form>.btn.acc:active{transform:scale(.98);background:#d9dade}
+form>.del{min-height:54px;margin-top:10px;padding:10px 16px;border:1px solid #4d3237;border-radius:20px;background:#251c1f;color:#ff8f8f;font-size:17px;font-weight:500;line-height:1.3;transition:transform .12s,background .12s}form>.del:active{transform:scale(.98)}form>.del::before{width:20px;height:20px}
+form>.del[data-sure]{background:#c62828;border-color:#c62828;color:#fff;font-weight:600}#dVente .del,#dVente .del[data-sure]{background:#1b1d20;border-color:#3d4148;color:var(--ink)}
+#vDel{min-height:44px;padding:0 13px!important;border:1px solid #4d3237;border-radius:15px;background:#251c1f;color:#ff8f8f!important;font-size:15.5px;font-weight:600}#vDel::before{width:18px;height:18px}
 /* bilan */
 .hb strong{font-size:clamp(38px,12.5vw,60px)}.hb strong small{font-size:.5em;letter-spacing:0}
 .hb .bar{height:18px;border-radius:9px;margin:20px 0 14px}
@@ -357,7 +362,7 @@ input:not([type=file]){width:100%;height:54px;border:1px solid var(--line);borde
 <div class="head"><span class="ico b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.500 8.500l-4-4L4 16zM13 7l4 4"/></svg></span><h2>Note</h2><button type="button" class="x">Annuler</button></div>
 <label class="f"><span>Note</span><textarea id="nTxt"></textarea></label>
 <div class="duo"><label class="f"><span>Date (facultatif)</span><input id="nDat" type="date"></label><label class="f"><span>Heure</span><input id="nHeu" type="time"></label></div>
-<p class="dim small" style="margin:-6px 0 14px">Avec une date et une heure, la note devient un rappel sur la page Projets.</p>
+<p class="dim small" style="margin:-6px 0 14px">Avec une date et une heure, la note devient un rappel sur la page Accueil.</p>
 <button type="button" id="nSans" class="dim" style="margin:-8px 0 10px;padding:0 4px">Enlever la date</button>
 <p class="err" role="alert" hidden></p>
 <button class="btn acc">Enregistrer</button><button type="button" class="del" hidden></button>
