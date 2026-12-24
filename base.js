@@ -161,14 +161,14 @@ let cle = lire('immo.faceid', null), code = lire('immo.code', null), sorti = 0, 
 async function verifier() {
   if (ouvre) return; ouvre = true;
   try { const c = await navigator.credentials.get({ publicKey: { challenge: alea(), userVerification: 'required', timeout: 60000, allowCredentials: [{ type: 'public-key', id: deb(cle), transports: ['internal'] }] } }); if (c && ecran?.dataset.k === 'v') { ferme(); sorti = 0; relire(); } }
-  catch { const p = ecran?.querySelector('.ecE'); if (p) { p.textContent = 'Non reconnu. Touche le bouton pour réessayer.'; p.hidden = false; } } finally { ouvre = false; }
+  catch { /* annulé ou non reconnu : l'écran reste, le bouton permet de réessayer */ } finally { ouvre = false; }
 }
 function verrou(auto) {
   if (!(cle || code) || !S || ecran) return;
   if (code) return clavier('v', 'ACS INOVA', 'Entre ton code', 'Code oublié ?', async c => { // cinq erreurs : il faut le mot de passe
     if (await brouille(c, code.s) === code.h) { code.n = 0; ecrire('immo.code', code); ferme(); sorti = 0; relire(); return; }
     code.n = (code.n || 0) + 1; ecrire('immo.code', code); if (code.n >= 5) { quitter(false); return 'Trop d\'essais. Connecte-toi avec ton mot de passe.'; } const r = 5 - code.n; return `Mauvais code. Encore ${r} essai${r > 1 ? 's' : ''}.`; }, () => { ferme(); quitter(false); });
-  ecran = el(`<dialog class="ec" data-k="v" aria-label="App verrouillée"><div>${MAISON}<h1 class="cache">ACS INOVA</h1><p>App verrouillée</p><p class="ecE" role="alert" hidden></p><button class="btn acc" type="button">Ouvrir avec Face ID</button><button class="lien" type="button">Utiliser le mot de passe</button></div></dialog>`);
+  ecran = el(`<dialog class="ec" data-k="v" aria-label="App verrouillée"><div>${MAISON}<h1 class="cache">ACS INOVA</h1><p>App verrouillée</p><button class="btn acc" type="button">Ouvrir avec Face ID</button><button class="lien" type="button">Utiliser le mot de passe</button></div></dialog>`);
   dessus(); const [a, b] = ecran.querySelectorAll('button'); a.onclick = verifier; b.onclick = () => { ferme(); quitter(false); }; document.activeElement?.blur(); if (auto) verifier();
 }
 document.addEventListener('visibilitychange', () => { if (!(cle || code) || !S) return; if (document.hidden) { if (!ouvre && !ecran) sorti = Date.now(); } else if (sorti && Date.now() - sorti > 60000) { sorti = 0; verrou(true); } });
