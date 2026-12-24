@@ -621,7 +621,7 @@ view.addEventListener('click',async e=>{const b=e.target.closest('#calc button')
 addEventListener('keydown',e=>{if(!$('calc')||shown!=='notes'||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;const k={Enter:'=',Backspace:'x',Delete:'C','.':',',x:'*'}[e.key]||e.key;if(/^[\d+\-*\/%,=]$/.test(k)||k==='x'||k==='C'&&e.key==='Delete'){e.preventDefault();toucheC(k)}});
 
 // --- accueil : les raccourcis, puis la journée et les chantiers
-const RAC=[['fac','cam','Facture'],['ess','essence','Essence'],['res','resto','Restau'],['note','crayon','Note'],['rap','cloche','Rappel'],['int','cal','Artisan'],['pro','maison','Projet'],['calc','calc','Calculer'],['iban','banque','IBAN'],['pai','loupe','Paiement'],['ent','ticket','Infos'],['cpt','moi','Comptable']];
+const RAC=[['fac','cam','Facture'],['ess','essence','Essence'],['res','resto','Restau'],['cpt','moi','Comptable'],['rap','cloche','Rappel'],['int','cal','Artisan'],['pro','maison','Projet'],['calc','calc','Calculer'],['iban','banque','IBAN'],['pai','loupe','Paiement'],['ent','ticket','Infos'],['note','crayon','Note']];
 let vueA='projets';
 function vAccueil(){const j=today(),pl=(k,a,b)=>k+' '+(k>1?b:a),A=Pl.filter(x=>!x.fini),ici=A.filter(auj),sv=A.filter(x=>x.debut>j).sort((a,b)=>a.debut.localeCompare(b.debut))[0];
   const E=P.filter(p=>!calc(p).vendu),tf=[...F.filter(f=>P.some(p=>p.id===f.projet)),...Dp];
