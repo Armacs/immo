@@ -2,6 +2,7 @@
 (() => {
 'use strict';
 const pt = document.documentElement.lang.startsWith('pt'), T = pt ? { f: 'Fechar', p: 'Abrir o PDF', a: 'Use dois dedos para ampliar', e: 'Não foi possível abrir a imagem.' } : { f: 'Fermer', p: 'Ouvrir le PDF', a: 'Deux doigts pour zoomer', e: "L'image n'a pas pu s'ouvrir." };
+if (matchMedia('(hover:hover) and (pointer:fine)').matches) T.a = pt ? 'Use a roda do rato para ampliar' : 'Molette de la souris pour zoomer';
 const st = document.createElement('style');
 st.textContent = `dialog.zo{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#000;color:#fff;overflow:hidden;touch-action:none}dialog.zo::backdrop{background:#000}.zo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:0 0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .zo button{position:absolute;z-index:2;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:46px;height:46px;min-height:46px;padding:0;border:1px solid #50555d;border-radius:15px;background:#33363ce6;color:#ff4b4b;display:grid;place-items:center}.zo p{position:absolute;z-index:1;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));margin:0;text-align:center;color:#ffffffc0;font-size:15px;pointer-events:none;transition:opacity .4s;text-shadow:0 1px 4px #000}
