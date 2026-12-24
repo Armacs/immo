@@ -179,11 +179,12 @@ addEventListener('pagehide', () => { if (libre() && !sorti) { sorti = 1; vu(); }
 addEventListener('pageshow', e => { if (e.persisted && libre() && sorti) { sorti = 0; recent() ? vu() : verrou(true); } });
 setInterval(() => { if (libre() && !sorti && !document.hidden) recent() ? vu() : verrou(true); }, 5000);
 function quitter(tout) { const r = S?.a; S = null; ecrire('immo.session', null); ecrire('immo.faceid', null); ecrire('immo.code', null); ecrire('immo.vu', null); cle = code = null; if (tout) { ecrire('immo.copie', null); ecrire('immo.photos', null); if (r) appel(URL0 + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + r } }).catch(() => {}); return setTimeout(() => location.reload(), 300); } location.reload(); }
-async function fnC(o) { const t = await jeton(), r = await appel(URL0 + '/functions/v1/comptable', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(o) }), j = await r.json().catch(() => ({})); if (!r.ok) throw err(j.erreur || 'unavailable'); return j; }
+async function fnC(o, ou = 'comptable') { const t = await jeton(), r = await appel(URL0 + '/functions/v1/' + ou, { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(o) }), j = await r.json().catch(() => ({})); if (!r.ok) throw err(j.erreur || 'unavailable'); return j; }
 window.immo = {
   compta: Cp, relire, jeton,
   async inviter(email) { const j = await fnC({ action: 'inviter', email }); try { Cp.liste = await lireCpt(); copie(); window.immo.surCompta?.(); } catch { /* relu plus tard */ } return new URL('comptable.html#' + j.jeton, location.href).href; },
   async retirer(id) { await fnC({ action: 'retirer', id }); Cp.liste = Cp.liste.filter(c => c.id !== id); copie(); window.immo.surCompta?.(); },
+  apercu: url => fnC({ url }, 'apercu'),
   mail: () => S?.mail || '', verrouille: () => code ? 'code' : cle ? 'face' : 'non', quitter: () => quitter(true),
   possible: async () => { try { return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch { return false; } },
   // choisir un code : deux fois le même, rend false si on annule
