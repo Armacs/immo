@@ -5,7 +5,7 @@
 const URL0 = 'https://idttjormmcrlectveikt.supabase.co', CLE = 'sb_publishable_dC5h26hNNW2BGryFcvniDA_Q9_cPXEG';
 const lire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const ecrire = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* plein ou privé */ } };
-const COLS = ['projets', 'factures', 'prets', 'notes', 'photos', 'ibans', 'planning', 'reglages', 'depenses'];
+const COLS = ['projets', 'factures', 'prets', 'notes', 'photos', 'ibans', 'planning', 'reglages', 'depenses', 'annonces'];
 const err = (code, fr) => Object.assign(new Error(code), { code, ...(fr ? { fr } : {}) });
 
 /* ---- réseau ---- */
