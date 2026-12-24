@@ -118,13 +118,13 @@ const assets = {
 /* ---- écrans : connexion, verrou, enregistrement d'un fichier ---- */
 const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
 const MAISON = '<svg class="ecL" viewBox="0 0 100 100" aria-hidden="true"><path d="M56 9 90 37Q94 41 94 47V86Q94 94 86 94H71Q66 94 66 89V70Q66 62 58 62H42Q34 62 34 70V89Q34 94 29 94H14Q6 94 6 86V47Q6 41 10 37L44 9Q50 4 56 9Z" fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round"/></svg>';
-document.head.append(el(`<style>.ec form>.btn.acc::before{display:none}dialog.ec{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0}.ec{position:fixed;inset:0;z-index:2147483000;background:#0f1011;color:#f3f3f4;overflow-y:auto;display:grid;place-items:center;padding:24px 24px max(24px,env(safe-area-inset-bottom))}.ec>div{width:100%;max-width:380px;display:grid;gap:14px;text-align:center}.ecL{width:76px;margin:0 auto 4px}.ec h1{font-size:26px;font-weight:600}.ec p{color:#a3a7ae}.ec form{padding:0;display:grid;gap:12px;zoom:1}.ec .ecE{color:#ff7070}.ec button.lien{color:#a3a7ae}</style>`));
+document.head.append(el(`<style>.ec form>.btn.acc::before{display:none}dialog.ec{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0}.ec{position:fixed;inset:0;z-index:2147483000;background:#0f1011;color:#f3f3f4;overflow-y:auto;display:grid;place-items:center;padding:24px 24px max(24px,env(safe-area-inset-bottom))}.ec>div{width:100%;max-width:380px;display:grid;gap:14px;text-align:center}.ecL{width:76px;margin:0 auto 4px}.ec h1{font-size:26px;font-weight:600}.ec p{color:#a3a7ae}.ec form{padding:0;display:grid;gap:12px;zoom:1}.ec .ecE{color:#ff7070}.ec button.lien{color:#a3a7ae;min-height:44px}.ecP{display:flex;justify-content:center;gap:20px;margin:6px 0 4px}.ecP i{width:17px;height:17px;border:2px solid #7b8089;border-radius:50%}.ecP i.on{background:#f3f3f4;border-color:#f3f3f4}.ecP.non{animation:ecN .35s}@keyframes ecN{25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}}@media(prefers-reduced-motion:reduce){.ecP.non{animation:none}}.ecK{display:grid;grid-template-columns:repeat(3,76px);justify-content:center;gap:14px 22px;margin:8px 0}.ec .ecK button{width:76px;height:76px;padding:0;border:1px solid #3d4148;border-radius:50%;background:#1b1d20;color:#f3f3f4;font-size:28px;font-weight:500;display:grid;place-items:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}.ec .ecK button:active{background:#3a3e45}.ec .ecK button.nu{border-color:transparent;background:none}.ec>div.k{gap:10px}.k .ecL{width:58px}</style>`));
 let ecran = null, creer = false;
 const dessus = () => { document.body.append(ecran); ecran.addEventListener('cancel', e => e.preventDefault()); ecran.showModal(); }; // au-dessus de tout, même d'une fiche ouverte
 const ferme = () => { ecran?.remove(); ecran = null; };
 function montrerConnexion(mot) {
   if (ecran?.dataset.k === 'c') return; ferme();
-  ecran = el(`<dialog class="ec" data-k="c" aria-label="Connexion"><div>${MAISON}<h1>Immo</h1><p id="ecT">Chargement…</p><form novalidate hidden><input id="ecM" name="username" type="email" autocomplete="username" placeholder="E-mail" aria-label="E-mail" autocapitalize="none" autocorrect="off"><input id="ecP" name="password" type="password" placeholder="Mot de passe" aria-label="Mot de passe"><p class="ecE" role="alert" hidden></p><button class="btn acc"></button></form></div></dialog>`);
+  ecran = el(`<dialog class="ec" data-k="c" aria-label="Connexion"><div>${MAISON}<h1>ACS INOVA</h1><p id="ecT">Chargement…</p><form novalidate hidden><input id="ecM" name="username" type="email" autocomplete="username" placeholder="E-mail" aria-label="E-mail" autocapitalize="none" autocorrect="off"><input id="ecP" name="password" type="password" placeholder="Mot de passe" aria-label="Mot de passe"><p class="ecE" role="alert" hidden></p><button class="btn acc"></button></form></div></dialog>`);
   dessus();
   const q = s => ecran.querySelector(s), f = q('form'), T = q('#ecT'), E = q('.ecE'), B = q('button'), dit = t => { E.textContent = t || ''; E.hidden = !t; };
   const mode = c => { creer = c; f.hidden = false; T.textContent = mot || (c ? 'Crée ton compte. Il n\'y en aura qu\'un seul : le tien.' : 'Connecte-toi pour retrouver tes projets.'); B.textContent = c ? 'Créer mon compte' : 'Se connecter'; q('#ecP').autocomplete = c ? 'new-password' : 'current-password'; q('#ecP').placeholder = c ? 'Mot de passe (8 caractères minimum)' : 'Mot de passe'; };
@@ -144,32 +144,50 @@ function montrerConnexion(mot) {
     } catch (x) { dit(x.m || (x.code === 'unavailable' ? 'Pas de connexion. Vérifie ton réseau.' : x.status === 429 ? 'Trop d\'essais. Attends quelques minutes.' : 'E-mail ou mot de passe incorrect.')); } finally { if (B.isConnected) { B.disabled = false; B.textContent = creer ? 'Créer mon compte' : 'Se connecter'; } }
   };
 }
-/* verrou Face ID : cache l'écran de ce téléphone */
+/* clavier à 4 chiffres : fini(code) rend un message d'erreur, ou rien quand c'est bon */
+function clavier(k, titre, sous, lien, fini, surLien) {
+  ecran = el(`<dialog class="ec" data-k="${k}" aria-label="${titre}"><div class="k">${MAISON}<h1>${titre}</h1><p class="ecS">${sous}</p><div class="ecP" role="img" aria-label="0 chiffre sur 4"><i></i><i></i><i></i><i></i></div><p class="ecE" role="alert" style="min-height:1.5em"></p><div class="ecK">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}<span></span><button type="button" data-n="0">0</button><button type="button" class="nu" data-n="x" aria-label="Effacer"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></svg></button></div><button class="lien" type="button">${lien}</button></div></dialog>`);
+  dessus(); document.activeElement?.blur(); const d = ecran, pts = d.querySelector('.ecP'), E = d.querySelector('.ecE'); let v = '', pris = false;
+  const pose = () => { [...pts.children].forEach((p, i) => p.classList.toggle('on', i < v.length)); pts.setAttribute('aria-label', v.length + ' chiffre' + (v.length > 1 ? 's' : '') + ' sur 4'); };
+  const touche = async n => { if (pris) return; if (n === 'x') { v = v.slice(0, -1); return pose(); } E.textContent = ''; v += n; pose(); if (v.length < 4) return;
+    pris = true; const c = v; await new Promise(o => setTimeout(o, 120)); const t = await fini(c, d); v = ''; pris = false; if (!d.isConnected) return; pose(); if (t) { E.textContent = t; pts.classList.remove('non'); void pts.offsetWidth; pts.classList.add('non'); } };
+  d.querySelector('.ecK').onclick = e => { const n = e.target.closest('button')?.dataset.n; if (n) touche(n); };
+  d.addEventListener('keydown', e => { if (/^\d$/.test(e.key)) touche(e.key); else if (e.key === 'Backspace') touche('x'); }); d.querySelector('.lien').onclick = surLien;
+}
+const brouille = async (c, sel) => b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: deb(sel), iterations: 200000 }, await crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveBits']), 256));
+/* verrou : Face ID ou code, cache l'écran de ce téléphone */
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), deb = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), alea = () => crypto.getRandomValues(new Uint8Array(32));
-let cle = lire('immo.faceid', null), sorti = 0, ouvre = false;
+let cle = lire('immo.faceid', null), code = lire('immo.code', null), sorti = 0, ouvre = false;
 async function verifier() {
   if (ouvre) return; ouvre = true;
   try { const c = await navigator.credentials.get({ publicKey: { challenge: alea(), userVerification: 'required', timeout: 60000, allowCredentials: [{ type: 'public-key', id: deb(cle), transports: ['internal'] }] } }); if (c && ecran?.dataset.k === 'v') { ferme(); sorti = 0; relire(); } }
   catch { const p = ecran?.querySelector('.ecE'); if (p) { p.textContent = 'Non reconnu. Touche le bouton pour réessayer.'; p.hidden = false; } } finally { ouvre = false; }
 }
 function verrou(auto) {
-  if (!cle || !S || ecran) return;
-  ecran = el(`<dialog class="ec" data-k="v" aria-label="App verrouillée"><div>${MAISON}<h1>Immo</h1><p>App verrouillée</p><p class="ecE" role="alert" hidden></p><button class="btn acc" type="button">Ouvrir avec Face ID</button><button class="lien" type="button">Utiliser le mot de passe</button></div></dialog>`);
+  if (!(cle || code) || !S || ecran) return;
+  if (code) return clavier('v', 'ACS INOVA', 'Entre ton code', 'Code oublié ?', async c => { // cinq erreurs : il faut le mot de passe
+    if (await brouille(c, code.s) === code.h) { code.n = 0; ecrire('immo.code', code); ferme(); sorti = 0; relire(); return; }
+    code.n = (code.n || 0) + 1; ecrire('immo.code', code); if (code.n >= 5) { quitter(false); return 'Trop d\'essais. Connecte-toi avec ton mot de passe.'; } const r = 5 - code.n; return `Mauvais code. Encore ${r} essai${r > 1 ? 's' : ''}.`; }, () => { ferme(); quitter(false); });
+  ecran = el(`<dialog class="ec" data-k="v" aria-label="App verrouillée"><div>${MAISON}<h1>ACS INOVA</h1><p>App verrouillée</p><p class="ecE" role="alert" hidden></p><button class="btn acc" type="button">Ouvrir avec Face ID</button><button class="lien" type="button">Utiliser le mot de passe</button></div></dialog>`);
   dessus(); const [a, b] = ecran.querySelectorAll('button'); a.onclick = verifier; b.onclick = () => { ferme(); quitter(false); }; if (auto) verifier();
 }
-document.addEventListener('visibilitychange', () => { if (!cle || !S) return; if (document.hidden) { if (!ouvre && !ecran) sorti = Date.now(); } else if (sorti && Date.now() - sorti > 60000) { sorti = 0; verrou(true); } });
-function quitter(tout) { const r = S?.a; S = null; ecrire('immo.session', null); ecrire('immo.faceid', null); cle = null; if (tout) { ecrire('immo.copie', null); ecrire('immo.photos', null); if (r) appel(URL0 + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + r } }).catch(() => {}); return setTimeout(() => location.reload(), 300); } location.reload(); }
+document.addEventListener('visibilitychange', () => { if (!(cle || code) || !S) return; if (document.hidden) { if (!ouvre && !ecran) sorti = Date.now(); } else if (sorti && Date.now() - sorti > 60000) { sorti = 0; verrou(true); } });
+function quitter(tout) { const r = S?.a; S = null; ecrire('immo.session', null); ecrire('immo.faceid', null); ecrire('immo.code', null); cle = code = null; if (tout) { ecrire('immo.copie', null); ecrire('immo.photos', null); if (r) appel(URL0 + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + r } }).catch(() => {}); return setTimeout(() => location.reload(), 300); } location.reload(); }
 async function fnC(o) { const t = await jeton(), r = await appel(URL0 + '/functions/v1/comptable', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(o) }), j = await r.json().catch(() => ({})); if (!r.ok) throw err(j.erreur || 'unavailable'); return j; }
 window.immo = {
   compta: Cp, relire, jeton,
   async inviter(email) { const j = await fnC({ action: 'inviter', email }); try { Cp.liste = await lireCpt(); copie(); window.immo.surCompta?.(); } catch { /* relu plus tard */ } return new URL('comptable.html#' + j.jeton, location.href).href; },
   async retirer(id) { await fnC({ action: 'retirer', id }); Cp.liste = Cp.liste.filter(c => c.id !== id); copie(); window.immo.surCompta?.(); },
-  mail: () => S?.mail || '', verrouille: () => !!cle, quitter: () => quitter(true),
+  mail: () => S?.mail || '', verrouille: () => code ? 'code' : cle ? 'face' : 'non', quitter: () => quitter(true),
   possible: async () => { try { return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch { return false; } },
+  // choisir un code : deux fois le même, rend false si on annule
+  nouveauCode: () => new Promise(ok => { let un = null; const sous = t => { ecran.querySelector('.ecS').textContent = t; };
+    clavier('n', 'Ton code', 'Choisis 4 chiffres', 'Annuler', async c => { if (un === null) { un = c; sous('Tape-le une deuxième fois'); return; } if (c !== un) { un = null; sous('Choisis 4 chiffres'); return 'Les deux codes sont différents. Recommence.'; }
+      const s = b64(alea()); code = { s, h: await brouille(c, s), n: 0 }; ecrire('immo.code', code); cle = null; ecrire('immo.faceid', null); ferme(); ok(true); }, () => { ferme(); ok(false); }); }),
   async verrouiller(oui) {
-    if (!oui) { cle = null; ecrire('immo.faceid', null); return; }
+    if (!oui) { cle = code = null; ecrire('immo.faceid', null); ecrire('immo.code', null); return; }
     const c = await navigator.credentials.create({ publicKey: { challenge: alea(), rp: { name: 'Immo' }, user: { id: new TextEncoder().encode(S.uid), name: S.mail || 'Immo', displayName: 'Immo' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000 } });
-    cle = b64(c.rawId); ecrire('immo.faceid', cle);
+    cle = b64(c.rawId); ecrire('immo.faceid', cle); code = null; ecrire('immo.code', null);
   },
 };
 /* enregistrer un fichier : la feuille de partage de l'iPhone demande un toucher juste avant */

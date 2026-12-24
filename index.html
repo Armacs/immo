@@ -374,7 +374,7 @@ input:not([type=file]){width:100%;height:54px;border:1px solid var(--line);borde
 <button type="button" class="btn acc" id="gTout" style="margin-top:10px">Sauvegarde complète</button>
 <p class="dim small" style="margin-top:8px">Enregistre tout dans un fichier sur ton iPhone, photos et IBAN compris. <span id="gDer"></span></p>
 <label class="btn soft remet"><input type="file" id="gFic" accept=".zip,application/zip"><span>Remettre une sauvegarde</span></label></div>
-<div class="rg" id="gVer" role="group" aria-label="Face ID" hidden><p>Face ID à l'ouverture</p><div class="chips seg" id="gFace"><button type="button" data-v="non">Non</button><button type="button" data-v="oui">Oui</button></div></div>
+<div class="rg" id="gVer" role="group" aria-label="Verrou à l'ouverture"><p>Verrou à l'ouverture</p><div class="chips seg" id="gFace"><button type="button" data-v="non">Aucun</button><button type="button" data-v="face">Face ID</button><button type="button" data-v="code">Code</button></div><button type="button" class="btn soft" id="gCode" style="margin-top:10px" hidden>Changer le code</button></div>
 <div class="rg"><p>Compte</p><p class="dim small" id="gMail" style="margin-bottom:10px;overflow-wrap:anywhere"></p><button type="button" class="btn soft" id="gQuit">Se déconnecter</button></div>
 <p class="small" id="gEtat" role="status"></p><button type="button" class="btn acc" id="gRem" style="margin-top:10px" hidden></button></div></dialog>
 
@@ -977,8 +977,9 @@ $('gRem').onclick=e=>{const b=e.currentTarget,R=aRem;if(!R)return;tache(b,async(
     await db.doc(c+'/'+id).set(o)}}catch(e){throw{fr:`Arrêté après ${Math.max(0,i-1)} sur ${R.M.length}. `+say(e).replace('Pas enregistré. ','')+' Choisis de nouveau le fichier pour finir.'}}
   aRem=null;b.hidden=true;etatS("C'est remis dans l'app."+(perdu?` ${perdu} photo${perdu>1?'s':''} n'étai${perdu>1?'en':''}t pas dans le fichier.`:''))}).finally(()=>{b.hidden=true})};
 claude.surPhotos=()=>{if(pret()){vuH='';render()}};
-const verE=async()=>{$('gMail').textContent=immo.mail();$('gVer').hidden=!(immo.verrouille()||await immo.possible());for(const b of $('gFace').children)b.setAttribute('aria-pressed',(b.dataset.v==='oui')===immo.verrouille())};
-$('gFace').onclick=async e=>{const v=e.target.dataset.v;if(!v||(v==='oui')===immo.verrouille())return;try{await immo.verrouiller(v==='oui');etatS(v==='oui'?"Face ID sera demandé à l'ouverture.":'')}catch{etatS("Face ID n'a pas pu être activé. Réessaie.")}verE()};
+const verE=async()=>{$('gMail').textContent=immo.mail();const v=immo.verrouille();$('gCode').hidden=v!=='code';for(const b of $('gFace').children)b.setAttribute('aria-pressed',b.dataset.v===v);const f=await immo.possible();$('gFace').querySelector('[data-v=face]').hidden=v!=='face'&&!f};
+const metCode=async()=>{if(await immo.nouveauCode())etatS("Ton code sera demandé à l'ouverture.");verE()};$('gCode').onclick=metCode;
+$('gFace').onclick=async e=>{const v=e.target.dataset.v;if(!v||v===immo.verrouille())return;if(v==='code')return metCode();try{await immo.verrouiller(v==='face');etatS(v==='face'?"Face ID sera demandé à l'ouverture.":"L'app s'ouvre sans verrou.")}catch{etatS("Face ID n'a pas pu être activé. Réessaie.")}verE()};
 $('gQuit').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmer la déconnexion';setTimeout(()=>{delete b.dataset.sure;b.textContent='Se déconnecter'},4000);return}immo.quitter()};
 $('gSau').onclick=async e=>{const b=e.currentTarget;dit(b,pret()&&await copier(recap()))};
 
