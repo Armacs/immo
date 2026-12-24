@@ -246,7 +246,7 @@ dialog:not(#dVue)::after{content:"";display:block;height:var(--bas,0px)}
 .la{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px 11px 12px;margin-bottom:10px;border:1px solid #3d4148;border-radius:20px;background:#1b1d20;text-align:left}.la .lt{flex:1}.la .lt .small{display:block}.rien{display:flex;align-items:center;gap:14px;padding:18px 16px;border:1px solid #3d4148;border-radius:22px;background:#1b1d20}.rien b{display:block;font-weight:600}
 @media(max-width:374px){.seg3 button{padding:0 4px;font-size:14px}.seg3 i{margin-left:4px;min-width:19px;height:19px}.tus.raA{gap:12px 10px}}
 /* barre du bas : 5 onglets, l'onglet ouvert en noir */
-#bulle{width:calc((100% - 10px)/5)!important;background:#0b0c0e;box-shadow:inset 0 0 0 1px #3d4148}.tabs button{font-size:13px!important;letter-spacing:-.01em}
+#bulle{width:calc((100% - 10px)/5)!important;background:#17181b;box-shadow:inset 0 0 0 1px #3d4148}.tabs button{font-size:13px!important;letter-spacing:-.01em}
 .seg3.deux{margin:0 0 14px}.seg3 em{margin-left:7px;font-style:normal;font-size:14.5px;color:#a3a7ae}
 .raA .tu[data-acc=cpt]{letter-spacing:-.035em}@media(max-width:374px){.raA .tu[data-acc=cpt]{font-size:12.5px}}
 /* bilan */
@@ -570,7 +570,7 @@ function vCompta(){const t=[...F.filter(f=>P.some(p=>p.id===f.projet)),...Dp],k=
     :Object.entries(DEP).map(([c,[t,i]])=>{const a=parJ(Dp.filter(f=>(DEP[f.cat]?f.cat:'aut')===c));return a.length?sct(a.some(estNew)?'g':'t',i,t,nbN(a)||eur(a.reduce((s,f)=>s+n(f.montant),0)),`<div class="list">${a.map(f=>itemC(f,1)).join('')}</div>`):''}).join('');
   
   return ongC()+(av?`<div class="res2 ${k?'new':''}">${ico(k?'g':'o',k?'dos':'coche')}<span><b>${k?`${k} à télécharger`:'Tout est téléchargé'}</b><span class="dim small">${k?Cpt().liste.length>1?'par tes comptables':'par ton comptable':'Tout a été récupéré'}</span></span></div>`:'')
-  +`<div class="seg3 deux" role="group" aria-label="Type de justificatifs"><button data-vc="projets" aria-pressed="${v}">Projets<em>${nf}</em></button><button data-vc="depenses" aria-pressed="${!v}">Dépenses<em>${Dp.length}</em></button></div><div class="pan">${gr||`<div class="empty">${ico('b',v?'dos':'essence')}<h2>${v?'Aucune facture':'Aucune dépense'}</h2><p>${v?'Prends une facture en photo, choisis le projet, et ton comptable la voit.':'Essence, restaurant : prends le ticket en photo.'}</p><button class="btn acc" data-do="newC">${v?'Ajouter une facture':'Ajouter un ticket'}</button></div>`}${sct('k','moi',Cpt().liste.length>1?'Mes comptables':'Mon comptable',Cpt().liste.length?Cpt().liste.length+' / 2':'',(Cpt().liste.length?`<div class="list">${Cpt().liste.map(c=>`<div class="lig">${ico('b','moi',1)}<span class="lt">${esc(c.email)}<span class="dim small">${c.actif_le?'Accès actif':'Invitation en attente'}</span></span><button class="oeil" data-page="${esc(c.id)}" aria-label="Voir la page de ${esc(c.email)}">Voir sa page</button></div>`).join('')}</div>`:'<p class="dim">Donne-lui un accès à cette page seulement.</p>')+`<button class="btn soft" data-do="cpt" style="margin-top:10px">${Cpt().liste.length?'Gérer les accès':'Donner un accès'}</button>`)}</div>`}
+  +`<div class="seg3 deux" role="group" aria-label="Type de justificatifs"><button data-vc="projets" aria-pressed="${v}">Projets<em>${nf}</em></button><button data-vc="depenses" aria-pressed="${!v}">Dépenses<em>${Dp.length}</em></button></div><div class="pan">${gr||`<div class="empty">${ico('b',v?'dos':'essence')}<h2>${v?'Aucune facture':'Aucune dépense'}</h2><p>${v?'Prends une facture en photo, choisis le projet, et ton comptable la voit.':'Essence, restaurant : prends le ticket en photo.'}</p><button class="btn acc" data-do="newC">${v?'Ajouter une facture':'Ajouter un ticket'}</button></div>`}</div>`}
 // même facture déjà enregistrée : même photo, ou même montant avec un autre point commun
 // ressemblance de deux images réduites à 32 × 32 gris : 1 = identiques
 const proche=(a,b)=>{const N=a.length-1;let sa=0,sb=0,aa=0,bb=0,ab=0;for(let i=1;i<=N;i++){const x=parseInt(a[i],16),y=parseInt(b[i],16);sa+=x;sb+=y;aa+=x*x;bb+=y*y;ab+=x*y}const v=Math.sqrt((aa-sa*sa/N)*(bb-sb*sb/N));return v>0?(ab-sa*sb/N)/v:0};
@@ -671,7 +671,8 @@ function vFiche(p){const R=prets(p),part=somme(R,d=>d.plus),c=calc(p),[l,v]=c.ve
 
 let an=null; // année choisie, null = depuis le départ
 const anD=d=>/^\d{4}-/.test(d||'')?+d.slice(0,4):null,anF=f=>new Date(n(f.date)).getFullYear();
-const ongC=b=>`<div class="sub" role="group" aria-label="Compta"><button data-vk="compta" aria-pressed="${!b}">Factures<span>${F.filter(f=>P.some(p=>p.id===f.projet)).length+Dp.length}</span></button><button data-vk="bilan" aria-pressed="${!!b}">Bilan</button></div>`;
+const ongC=(b,q)=>`<div class="sub" role="group" aria-label="Compta"><button data-vk="compta" aria-pressed="${!b&&!q}">Factures<span>${F.filter(f=>P.some(p=>p.id===f.projet)).length+Dp.length}</span></button><button data-vk="bilan" aria-pressed="${!!b}">Bilan</button><button data-vk="comptables" aria-pressed="${!!q}">Comptables</button></div>`;
+const vCpts=()=>`<div class="pan">${sct('k','moi',Cpt().liste.length>1?'Mes comptables':'Mon comptable',Cpt().liste.length?Cpt().liste.length+' / 2':'',(Cpt().liste.length?`<div class="list">${Cpt().liste.map(c=>`<div class="lig">${ico('b','moi',1)}<span class="lt">${esc(c.email)}<span class="dim small">${c.actif_le?'Accès actif':'Invitation en attente'}</span></span><button class="oeil" data-page="${esc(c.id)}" aria-label="Voir la page de ${esc(c.email)}">Voir sa page</button></div>`).join('')}</div>`:'<p class="dim">Donne-lui un accès à cette page seulement.</p>')+`<button class="btn soft" data-do="cpt" style="margin-top:10px">${Cpt().liste.length?'Gérer les accès':'Donner un accès'}</button>`)}<p class="dim small" style="margin:14px 4px">Ils voient seulement les photos de la page Factures, avec le montant, la date et le nom du projet.</p></div>`;
 const panB=h=>{const i=h.startsWith('<div class="years"')?h.indexOf('</div>')+6:0;return h.slice(0,i)+'<div class="pan">'+h.slice(i)+'</div>'};
 function vBilan(){
   if(!P.length)return'<p class="dim">Le bilan se remplira avec ton premier projet.</p>';
@@ -713,7 +714,7 @@ addEventListener('resize',()=>fixer());addEventListener('load',()=>fixer());docu
 // glisser à gauche ou à droite change de sous-onglet, la page suit le doigt
 let gl=null;
 const ongl=()=>{const B=[...view.querySelectorAll('.sub button')];return[B.findIndex(b=>b.getAttribute('aria-pressed')==='true'),B.length]};
-const paires=()=>{const h=location.hash.slice(1);return h==='compta'||h==='bilan'?['page','compta','bilan']:h==='planning'?['vueL','avenir','faits']:h==='notes'?['vueN','notes','ibans','calc']:h==='projets'?['vue','cours','vendus']:null};
+const paires=()=>{const h=location.hash.slice(1);return h==='compta'||h==='bilan'||h==='comptables'?['page','compta','bilan','comptables']:h==='planning'?['vueL','avenir','faits']:h==='notes'?['vueN','notes','ibans','calc']:h==='projets'?['vue','cours','vendus']:null};
 document.addEventListener('touchstart',e=>{const t=e.touches[0],pan=view.querySelector('.pan');gl={x:t.clientX,y:t.clientY,sens:null,pan,dx:0,t:Date.now(),
   ok:!!pan&&!!paires()&&e.touches.length===1&&!document.querySelector('dialog[open]')&&!e.target.closest('nav,dialog,#marque,#calc,.car:not(.une),input,textarea')&&t.clientX>22,fige:!document.querySelector('dialog[open]')}},{passive:true});
 document.addEventListener('touchmove',e=>{if(!gl||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-gl.x,dy=t.clientY-gl.y;
@@ -745,7 +746,7 @@ const glisseP=d=>{scrollTo(0,0);const e=view.querySelector('.pan');if(!e?.animat
 const cur=()=>{const h=location.hash.slice(1);return h.startsWith('p-')&&P?P.find(p=>p.id===h.slice(2)):null};
 let shown=null,vuH='';const pages=new Map();
 function render(){
-  const h=location.hash.slice(1),p=cur(),b=h==='bilan',pn=h==='planning',cn=h==='compta',ac=!p&&!b&&!pn&&!cn&&h!=='notes'&&h!=='projets'&&!(h.startsWith('p-')&&!pret());if(p&&pret())vue=calc(p).vendu?'vendus':'cours';
+  const h=location.hash.slice(1),p=cur(),q3=h==='comptables',b=h==='bilan'||q3,pn=h==='planning',cn=h==='compta',ac=!p&&!b&&!pn&&!cn&&h!=='notes'&&h!=='projets'&&!(h.startsWith('p-')&&!pret());if(p&&pret())vue=calc(p).vendu?'vendus':'cours';
   const nn=h==='notes';for(const i of['tabA','tabP','tabL','tabC','tabN'])$(i).removeAttribute('aria-current');$(b?'tabC':nn?'tabN':pn?'tabL':cn?'tabC':ac?'tabA':'tabP').setAttribute('aria-current','page');
   {const q=$('plus');const sp=!pret()||b||ac||nn&&vueN==='calc';q.classList.toggle('off',sp);q.disabled=sp;q.lastElementChild.textContent=nn?(vueN==='ibans'?'IBAN':'Note'):pn?'Intervention':cn?'Facture':'Projet'}
   const rl=!!Pl&&Pl.some(auj);$('rondL').hidden=!rl;if(rl)$('tabL').setAttribute('aria-label',"Planning, intervention aujourd'hui");else $('tabL').removeAttribute('aria-label');
@@ -753,7 +754,7 @@ function render(){
   const note=msg?`<p class="note" role="status">${esc(msg)}</p>`:late?'<p class="note" role="status">Connexion lente : les données peuvent ne pas être à jour.</p>':'';
   $('marque').hidden=!!p;const titre=p?'':`<h1 class="tit">${b?'Compta':nn?'Notes':pn?'Planning':cn?'Compta':ac?'Accueil':'Projets'}</h1>`;
   if(!pret()){vuH='';view.innerHTML=titre+(note||'<p class="dim">Chargement…</p>');return}
-  const k=b?'bilan':nn?'notes':pn?'planning':cn?'compta':ac?'accueil':p?p.id:'projets',htm=titre+note+(b?ongC(1)+panB(vBilan()):nn?vNotes():pn?vPlan():cn?vCompta():ac?vAccueil():p?vFiche(p):vProjets());
+  const k=b?h:nn?'notes':pn?'planning':cn?'compta':ac?'accueil':p?p.id:'projets',htm=titre+note+(q3?ongC(0,1)+vCpts():b?ongC(1)+panB(vBilan()):nn?vNotes():pn?vPlan():cn?vCompta():ac?vAccueil():p?vFiche(p):vProjets());
   if(shown!==k||htm!==vuH){const av={},qa=document.activeElement?.closest?.('#view input')?document.activeElement:null,qi=qa&&[qa.id,qa.selectionStart,qa.selectionEnd];for(const e of view.querySelectorAll('.car'))av[e.dataset.car]=e.scrollLeft;
     if(shown!==null&&shown!==k){pages.set(shown,{htm:vuH,nds:[...view.childNodes]});if(pages.size>8)pages.delete(pages.keys().next().value)}
     const g=shown!==k&&pages.get(k);if(g&&g.htm===htm){view.replaceChildren(...g.nds);const q=view.querySelector('.pan');if(q)q.style.cssText=''}else view.innerHTML=htm;
@@ -839,7 +840,7 @@ view.addEventListener('click',e=>{const b=e.target.closest('button,[data-i],[dat
   if(d.fl){const c=b.parentNode.querySelector('.car');c.scrollTo({left:(pos(c)+ +d.fl)*c.clientWidth,behavior:'smooth'});return}
   if('i'in d){if(p)return voir(p,+d.i);return go(b.closest('[data-go]').dataset.go)}
   if(d.acc)return ACC[d.acc]();if(d.va){vueA=d.va;return render()}if(d.fp){const q=P.find(x=>x.id===d.fp);if(q)openF(q);return}
-  if(d.vk){if(location.hash==='#'+d.vk)return;location.hash=d.vk;render();return glisseP(d.vk==='bilan'?1:-1)}
+  if(d.vk){if(location.hash==='#'+d.vk)return;const o=['compta','bilan','comptables'],a=o.indexOf(location.hash.slice(1));location.hash=d.vk;render();return glisseP(o.indexOf(d.vk)>a?1:-1)}
   if(d.vc){if(d.vc===vueC)return;vueC=d.vc;render();return glisseP(vueC==='depenses'?1:-1)}if(d.do==='newC')return openC2();if(d.do==='cpt')return ouvreCpt();if(d.page)return voirPage(d.page);
   if(d.cf){const f=(d.dep?Dp:F).find(q=>q.id===d.cf);if(f)openF(P.find(q=>q.id===f.projet),f,!!d.dep,true);return}
   if('sauve'in d){$('gEtat').textContent='';$('dReg').showModal();window.immo&&verE();return $('gTout').click()}
