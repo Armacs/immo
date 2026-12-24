@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#141517">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Immo">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#141517;--card:#212327;--ink:#f3f3f4;--dim:#a3a7ae;--line:#35383d;--acc:#d92626;--acct:#ff7070;--slab:#212327;--track:#3a3d43;--achat:#5b8def;--fact:#ef4444;--ok:#35b56a}
 *{box-sizing:border-box;min-width:0}
@@ -249,6 +249,7 @@ dialog:not(#dVue)::after{content:"";display:block;height:var(--bas,0px)}
 #bulle{width:calc((100% - 10px)/5)!important;background:#17181b;box-shadow:inset 0 0 0 1px #3d4148}.tabs button{font-size:13px!important;letter-spacing:-.01em}
 .seg3.deux{margin:0 0 14px}.seg3 em{margin-left:7px;font-style:normal;font-size:14.5px;color:#a3a7ae}
 .raA .tu[data-acc=cpt]{letter-spacing:-.035em}@media(max-width:374px){.raA .tu[data-acc=cpt]{font-size:12.5px}}
+.tit,.nomp,.head h2{font-family:"Plus Jakarta Sans",Geist,-apple-system,sans-serif;font-weight:800!important;letter-spacing:-.025em}.tit{font-size:22px}.raA .tu{font-weight:700;color:#fff}.raA .tu[data-acc=cpt]{font-size:13.2px}
 /* bilan */
 .hb strong{font-size:clamp(38px,12.5vw,60px)}.hb strong small{font-size:.5em;letter-spacing:0}
 .hb .bar{height:18px;border-radius:9px;margin:20px 0 14px}
@@ -621,7 +622,7 @@ view.addEventListener('click',async e=>{const b=e.target.closest('#calc button')
 addEventListener('keydown',e=>{if(!$('calc')||shown!=='notes'||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;const k={Enter:'=',Backspace:'x',Delete:'C','.':',',x:'*'}[e.key]||e.key;if(/^[\d+\-*\/%,=]$/.test(k)||k==='x'||k==='C'&&e.key==='Delete'){e.preventDefault();toucheC(k)}});
 
 // --- accueil : les raccourcis, puis la journée et les chantiers
-const RAC=[['fac','cam','Facture'],['ess','essence','Essence'],['res','resto','Restau'],['cpt','moi','Comptable'],['rap','cloche','Rappel'],['int','cal','Artisan'],['pro','maison','Projet'],['calc','calc','Calculer'],['iban','banque','IBAN'],['pai','loupe','Paiement'],['ent','ticket','Infos'],['note','crayon','Note']];
+const RAC=[['fac','cam','Facture'],['ess','essence','Essence'],['res','resto','Restau'],['cpt','moi','Comptable'],['rap','cloche','Rappel'],['int','cal','Artisan'],['pro','maison','Projet'],['calc','calc','Calculer'],['iban','banque','IBAN'],['pai','loupe','Paiement'],['ent','ticket','Infos'],['note','crayon','Notes']];
 let vueA='projets';
 function vAccueil(){const j=today(),pl=(k,a,b)=>k+' '+(k>1?b:a),A=Pl.filter(x=>!x.fini),ici=A.filter(auj),sv=A.filter(x=>x.debut>j).sort((a,b)=>a.debut.localeCompare(b.debut))[0];
   const E=P.filter(p=>!calc(p).vendu),tf=[...F.filter(f=>P.some(p=>p.id===f.projet)),...Dp];
