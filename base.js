@@ -160,19 +160,25 @@ const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), deb = s => Uin
 let cle = lire('immo.faceid', null), code = lire('immo.code', null), sorti = 0, ouvre = false;
 async function verifier() {
   if (ouvre) return; ouvre = true;
-  try { const c = await navigator.credentials.get({ publicKey: { challenge: alea(), userVerification: 'required', timeout: 60000, allowCredentials: [{ type: 'public-key', id: deb(cle), transports: ['internal'] }] } }); if (c && ecran?.dataset.k === 'v') { ferme(); sorti = 0; relire(); } }
+  try { const c = await navigator.credentials.get({ publicKey: { challenge: alea(), userVerification: 'required', timeout: 60000, allowCredentials: [{ type: 'public-key', id: deb(cle), transports: ['internal'] }] } }); if (c && ecran?.dataset.k === 'v') { ferme(); sorti = 0; vu(); relire(); } }
   catch { /* annulé ou non reconnu : l'écran reste, le bouton permet de réessayer */ } finally { ouvre = false; }
 }
 function verrou(auto) {
   if (!(cle || code) || !S || ecran) return;
   if (code) return clavier('v', 'ACS INOVA', 'Entre ton code', 'Code oublié ?', async c => { // cinq erreurs : il faut le mot de passe
-    if (await brouille(c, code.s) === code.h) { code.n = 0; ecrire('immo.code', code); ferme(); sorti = 0; relire(); return; }
+    if (await brouille(c, code.s) === code.h) { code.n = 0; ecrire('immo.code', code); ferme(); sorti = 0; vu(); relire(); return; }
     code.n = (code.n || 0) + 1; ecrire('immo.code', code); if (code.n >= 5) { quitter(false); return 'Trop d\'essais. Connecte-toi avec ton mot de passe.'; } const r = 5 - code.n; return `Mauvais code. Encore ${r} essai${r > 1 ? 's' : ''}.`; }, () => { ferme(); quitter(false); });
   ecran = el(`<dialog class="ec" data-k="v" aria-label="App verrouillée"><div>${MAISON}<h1 class="cache">ACS INOVA</h1><p>App verrouillée</p><button class="btn acc" type="button">Ouvrir avec Face ID</button><button class="lien" type="button">Utiliser le mot de passe</button></div></dialog>`);
   dessus(); const [a, b] = ecran.querySelectorAll('button'); a.onclick = verifier; b.onclick = () => { ferme(); quitter(false); }; document.activeElement?.blur(); if (auto) verifier();
 }
-document.addEventListener('visibilitychange', () => { if (!(cle || code) || !S) return; if (document.hidden) { if (!ouvre && !ecran) sorti = Date.now(); } else if (sorti && Date.now() - sorti > 60000) { sorti = 0; verrou(true); } });
-function quitter(tout) { const r = S?.a; S = null; ecrire('immo.session', null); ecrire('immo.faceid', null); ecrire('immo.code', null); cle = code = null; if (tout) { ecrire('immo.copie', null); ecrire('immo.photos', null); if (r) appel(URL0 + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + r } }).catch(() => {}); return setTimeout(() => location.reload(), 300); } location.reload(); }
+// l'app reste ouverte 2 minutes après la dernière utilisation, même si on la ferme entre-temps
+const DELAI = 120000, vu = () => ecrire('immo.vu', Date.now()), recent = () => { const d = Date.now() - lire('immo.vu', 0); return d >= 0 && d < DELAI; };
+const libre = () => (cle || code) && S && !ecran;
+document.addEventListener('visibilitychange', () => { if (!libre()) return; if (document.hidden) { if (!sorti) { sorti = 1; vu(); } } else if (sorti) { sorti = 0; recent() ? vu() : verrou(true); } });
+addEventListener('pagehide', () => { if (libre() && !sorti) { sorti = 1; vu(); } });
+addEventListener('pageshow', e => { if (e.persisted && libre() && sorti) { sorti = 0; recent() ? vu() : verrou(true); } });
+setInterval(() => { if (libre() && !sorti && !document.hidden) recent() ? vu() : verrou(true); }, 5000);
+function quitter(tout) { const r = S?.a; S = null; ecrire('immo.session', null); ecrire('immo.faceid', null); ecrire('immo.code', null); ecrire('immo.vu', null); cle = code = null; if (tout) { ecrire('immo.copie', null); ecrire('immo.photos', null); if (r) appel(URL0 + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + r } }).catch(() => {}); return setTimeout(() => location.reload(), 300); } location.reload(); }
 async function fnC(o) { const t = await jeton(), r = await appel(URL0 + '/functions/v1/comptable', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(o) }), j = await r.json().catch(() => ({})); if (!r.ok) throw err(j.erreur || 'unavailable'); return j; }
 window.immo = {
   compta: Cp, relire, jeton,
@@ -183,11 +189,11 @@ window.immo = {
   // choisir un code : deux fois le même, rend false si on annule
   nouveauCode: () => new Promise(ok => { let un = null; const sous = t => { ecran.querySelector('.ecS').textContent = t; };
     clavier('n', 'Ton code', 'Choisis 4 chiffres', 'Annuler', async c => { if (un === null) { un = c; sous('Tape-le une deuxième fois'); return; } if (c !== un) { un = null; sous('Choisis 4 chiffres'); return 'Les deux codes sont différents. Recommence.'; }
-      const s = b64(alea()); code = { s, h: await brouille(c, s), n: 0 }; ecrire('immo.code', code); cle = null; ecrire('immo.faceid', null); ferme(); ok(true); }, () => { ferme(); ok(false); }); }),
+      const s = b64(alea()); code = { s, h: await brouille(c, s), n: 0 }; ecrire('immo.code', code); cle = null; ecrire('immo.faceid', null); vu(); ferme(); ok(true); }, () => { ferme(); ok(false); }); }),
   async verrouiller(oui) {
     if (!oui) { cle = code = null; ecrire('immo.faceid', null); ecrire('immo.code', null); return; }
     const c = await navigator.credentials.create({ publicKey: { challenge: alea(), rp: { name: 'Immo' }, user: { id: new TextEncoder().encode(S.uid), name: S.mail || 'Immo', displayName: 'Immo' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000 } });
-    cle = b64(c.rawId); ecrire('immo.faceid', cle); code = null; ecrire('immo.code', null);
+    cle = b64(c.rawId); ecrire('immo.faceid', cle); code = null; ecrire('immo.code', null); vu();
   },
 };
 /* enregistrer un fichier : la feuille de partage de l'iPhone demande un toucher juste avant */
@@ -199,6 +205,6 @@ const downloads = { save: ({ filename, data }) => new Promise((ok, non) => {
 }) };
 
 window.claude = { use: async n => { await prete; return { db, assets, downloads }[n] ?? null; } };
-document.addEventListener('DOMContentLoaded', () => { if (S) { pret(); verrou(true); charger().catch(() => {}); } else montrerConnexion(); });
+document.addEventListener('DOMContentLoaded', () => { if (S) { pret(); if (!recent()) verrou(true); charger().catch(() => {}); } else montrerConnexion(); });
 if ('serviceWorker' in navigator && isSecureContext) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 })();
