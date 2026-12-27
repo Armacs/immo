@@ -5,7 +5,7 @@
 const URL0 = 'https://idttjormmcrlectveikt.supabase.co', CLE = 'sb_publishable_dC5h26hNNW2BGryFcvniDA_Q9_cPXEG';
 const lire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const ecrire = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* plein ou privé */ } };
-const COLS = ['projets', 'factures', 'prets', 'notes', 'photos', 'ibans', 'planning', 'reglages', 'depenses', 'annonces', 'contacts'];
+const COLS = ['projets', 'factures', 'prets', 'notes', 'photos', 'ibans', 'planning', 'reglages', 'depenses', 'annonces', 'contacts', 'documents'];
 const err = (code, fr) => Object.assign(new Error(code), { code, ...(fr ? { fr } : {}) });
 
 /* ---- réseau ---- */
@@ -102,7 +102,7 @@ async function signer() {
   if (aSigner.size) minu ||= setTimeout(signer, 50);
 }
 const demander = id => { if (!bon(id) && !absentes.has(id)) { aSigner.add(id); minu ||= setTimeout(signer, 20); } };
-function signerTout() { for (const c of ['projets', 'factures', 'photos', 'depenses', 'annonces']) for (const d of M.get(c).values()) if (/^[\w-]+$/.test(d.photo || '')) demander(d.photo); }
+function signerTout() { for (const c of ['projets', 'factures', 'photos', 'depenses', 'annonces', 'documents']) for (const d of M.get(c).values()) if (/^[\w-]+$/.test(d.photo || '')) demander(d.photo); }
 window.ph = id => { demander(id); return bon(id) || adr.get(id)?.[0] || VIDE; };
 window.phLire = id => api(`/storage/v1/object/authenticated/photos/${S.uid}/${id}`, {}, 60000).catch(e => ({ ok: false, status: e.status || 0 }));
 const assets = {
