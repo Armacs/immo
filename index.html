@@ -278,6 +278,10 @@ i.pt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6p
 .mb{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:2px 4px 16px}.mb strong{display:block;font-size:30px;font-weight:600;line-height:1.15}.cote{margin-top:18px}.cote .bar{margin:7px 0 5px}.cote b{font-size:19px;font-weight:600}
 .tp .gras b,.tp .gras span{font-weight:700;color:var(--ink)}#fQui[hidden],#fQui [hidden]{display:none}#fQui{padding:14px;border:1px solid #3d4148;border-radius:22px;background:#17181b}#fQui .f{margin-bottom:12px}#fQui .btn.soft{width:100%;min-height:48px;margin-bottom:12px;border:1px dashed #565b64;background:transparent;font-size:16px}.ftot{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding:0 4px;color:#b9bcc2}.ftot b{font-size:21px;color:var(--ink);font-weight:600}
 .qf{display:block;margin-top:3px;color:#c9ccd1}.dn{display:grid;gap:6px;padding:0 14px 13px 58px;font-size:15px;color:#b9bcc2}.dn span{display:flex;align-items:center}.dn b{margin-left:auto;color:var(--ink);font-weight:600}
+#dNote div.f{margin-bottom:16px}.fmt{display:flex;gap:8px;margin-bottom:8px}.fmt button{min-width:52px;min-height:44px;padding:0 12px;border:1px solid #3d4148;border-radius:14px;background:#1b1d20;font-size:18px;color:#d5d7db}.fmt button span{font-size:22px}.fmt button b{font-weight:800}.fmt button[aria-pressed=true]{background:#f3f3f4;color:#141517}
+.ed{min-height:130px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px;font-size:17px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;-webkit-user-select:text;user-select:text}.ed:focus{border-color:#6b717b}.ed.vide::before{content:attr(data-ph);color:#7b8088;float:left;height:0;pointer-events:none}.ed b{font-weight:700}.ed font[size="5"]{font-size:24px;line-height:1.3}.ed font[size="3"]{font-size:17px}
+.mg{font-weight:700}.ms{text-decoration:underline;text-underline-offset:3px}.mx{font-size:24px;line-height:1.3}.lgs{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}.lgs button{display:grid;place-items:center;min-height:44px;padding:0;border:2px solid transparent;border-radius:15px}.lgs button .ico{width:100%;height:40px;border-radius:12px}.lgs button .ico svg{width:20px;height:20px}.lgs button[aria-pressed=true]{border-color:#f3f3f4}
+.ico.nj{background:#453a12;color:#f5d14e}.ico.no{background:#4a2f12;color:#ffb35c}.ico.nr{background:#4b2338;color:#ff93c4}
 /* bilan */
 .hb strong{font-size:clamp(38px,12.5vw,60px)}.hb strong small{font-size:.5em;letter-spacing:0}
 .hb .bar{height:18px;border-radius:9px;margin:20px 0 14px}
@@ -375,7 +379,8 @@ input:not([type=file]){width:100%;height:54px;border:1px solid var(--line);borde
 
 <dialog id="dNote"><form novalidate>
 <div class="head"><span class="ico b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.500 8.500l-4-4L4 16zM13 7l4 4"/></svg></span><h2>Note</h2><button type="button" class="x">Annuler</button></div>
-<label class="f"><span>Note</span><textarea id="nTxt"></textarea></label>
+<div class="f"><div class="fmt" role="group" aria-label="Style du texte"><button type="button" data-fm="bold" aria-label="Gras"><b>G</b></button><button type="button" data-fm="underline" aria-label="Souligné"><u>S</u></button><button type="button" data-fm="grand" aria-label="Texte plus gros"><span>A</span>+</button></div><div id="nTxt" class="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note"></div></div>
+<div class="f"><span class="ql">Logo</span><div class="lgs" id="nIco" role="group" aria-label="Logo de la note"></div></div>
 <div class="duo"><label class="f"><span>Date (facultatif)</span><input id="nDat" type="date"></label><label class="f"><span>Heure</span><input id="nHeu" type="time"></label></div>
 <p class="dim small" style="margin:-6px 0 14px">Avec une date et une heure, la note devient un rappel sur la page Accueil.</p>
 <button type="button" id="nSans" class="dim" style="margin:-8px 0 10px;padding:0 4px">Enlever la date</button>
@@ -582,9 +587,15 @@ const estR=x=>!!(x.date&&hh(x.heure)),passe=x=>new Date(x.date+'T'+x.heure).getT
 const oubli=()=>{if(!SvOk||!P?.length)return'';const d=n(Sv.date),t=d||Math.min(...P.map(p=>n(p.cree)||Date.now())),k=Math.floor((Date.now()-t)/864e5);if(k<(d?30:7))return'';
   return`<div class="rp">${ico('b','pile')}<button class="tx" data-sauve><b>Pense à faire ta sauvegarde</b><span class="small dim">${d?`La dernière date de ${k} jours`:'Aucune pour le moment'}</span></button><button class="ok2" data-sauve>Faire</button></div>`};
 function rappels(){const j=today();return oubli()+N.filter(x=>estR(x)&&!x.fait&&x.date<=j).sort((a,b)=>(a.date+a.heure).localeCompare(b.date+b.heure)).map(x=>{const p=x.projet&&P.find(q=>q.id===x.projet);
-  return`<div class="rp">${ico('g','cloche')}<button class="tx" data-n="${esc(x.id)}"><b>${esc(x.texte)}</b><span class="small ${passe(x)?'neg':'dim'}">${x.date===j?"Aujourd'hui":esc(jour(x.date))} à ${esc(hh(x.heure))}${p?' · '+esc(p.nom):''}</span></button><button class="ok2" data-fait="${esc(x.id)}">Fait</button></div>`}).join('')}
+  return`<div class="rp">${lgN(x)}<button class="tx" data-n="${esc(x.id)}"><b>${esc(x.texte)}</b><span class="small ${passe(x)?'neg':'dim'}">${x.date===j?"Aujourd'hui":esc(jour(x.date))} à ${esc(hh(x.heure))}${p?' · '+esc(p.nom):''}</span></button><button class="ok2" data-fait="${esc(x.id)}">Fait</button></div>`}).join('')}
 const dateN=x=>x.date?(estR(x)?(x.fait?'Fait · ':'<span class="rpl">'+'Rappel · ')+esc(jour(x.date))+' à '+esc(hh(x.heure))+(x.fait?'':'</span>'):esc(jour(x.date))):'';
-const listeN=a=>`<div class="list">${a.sort((x,y)=>quand(y)-quand(x)||n(y.cree)-n(x.cree)).map(x=>`<button class="nt" data-n="${esc(x.id)}">${ico(estR(x)&&!x.fait?'g':'b',estR(x)&&!x.fait?'cloche':'crayon')}<span class="nc">${x.texte?`<span class="txt">${esc(x.texte)}</span>`:''}${x.date||n(x.montant)?`<span class="row"><span class="dim small">${dateN(x)}</span>${n(x.montant)?`<span class="big num">− ${eur(x.montant)}</span>`:''}</span>`:''}</span></button>`).join('')}</div>`;
+// notes : logo au choix, et texte mis en forme gardé en morceaux [texte, 1 gras + 2 souligné + 4 gros]
+Object.assign(IC,{tel:"M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z",etoile:"M12 3.500l2.600 5.300 5.900.9-4.250 4.100 1 5.800L12 16.900l-5.250 2.700 1-5.800L3.500 9.700l5.900-.9z",alerte:"M12 4 2.500 20h19zM12 10v4.500M12 17.300h.01",panier:"M3 4h2.500l2.200 11h10l2.300-8H6.200M9 19.500h.01M16.500 19.500h.01",voiture:"M4 16v-4l2-5.500h12l2 5.500v4zM4 12h16M7 16v2.500M17 16v2.500M7.500 14h.01M16.500 14h.01",cle:"M15 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11.500 12.500 4 20M6.500 17.500 9 20M16 8h.01",idee:"M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0c-.6.5-1 1.200-1 2h-5c0-.8-.4-1.500-1-2z",coeur:"M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"});
+const LGN={crayon:['b','Crayon'],etoile:['nj','Étoile'],alerte:['g','Attention'],tel:['o','Téléphone'],euro:['t','Argent'],maison:['v','Maison'],outil:['no','Outil'],moi:['b','Personne'],cal:['v','Calendrier'],panier:['nr','Courses'],voiture:['t','Voiture'],cle:['nj','Clé'],idee:['no','Idée'],banque:['o','Banque'],ticket:['k','Papier'],coeur:['nr','Cœur']};
+const lgN=x=>Object.hasOwn(LGN,x.icone||'')?ico(LGN[x.icone][0],x.icone):estR(x)&&!x.fait?ico('g','cloche'):ico('b','crayon');
+const misOk=x=>Array.isArray(x.mise)&&x.mise.every(m=>Array.isArray(m)&&typeof m[0]==='string')&&x.mise.map(m=>m[0]).join('')===x.texte;
+const txtN=x=>misOk(x)?x.mise.map(([t,k])=>k?`<span class="${k&1?'mg ':''}${k&2?'ms ':''}${k&4?'mx':''}">${esc(t)}</span>`:esc(t)).join(''):esc(x.texte);
+const listeN=a=>`<div class="list">${a.sort((x,y)=>quand(y)-quand(x)||n(y.cree)-n(x.cree)).map(x=>`<button class="nt" data-n="${esc(x.id)}">${lgN(x)}<span class="nc">${x.texte?`<span class="txt">${txtN(x)}</span>`:''}${x.date||n(x.montant)?`<span class="row"><span class="dim small">${dateN(x)}</span>${n(x.montant)?`<span class="big num">− ${eur(x.montant)}</span>`:''}</span>`:''}</span></button>`).join('')}</div>`;
 // --- IBAN : nettoyage, clé de contrôle (modulo 97), lecture d'une liste collée
 const net=t=>String(t).normalize('NFKC').toUpperCase().replace(/^\s*IBAN\s*:?/,'').replace(/[^A-Z0-9]/g,'');
 const forme=t=>/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(t);
@@ -929,9 +940,9 @@ document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style
 
 // toucher ailleurs ferme le clavier, comme sur iPhone (un défilement ne compte pas)
 let ecrit=null,stopClic=0;
-const champ=e=>e?.matches?.('textarea,input:not([type=file])')?e:null;
+const champ=e=>e?.closest?.('[contenteditable]')||(e?.matches?.('textarea,input:not([type=file])')?e:null);
 document.addEventListener('pointerdown',e=>{ecrit=champ(document.activeElement)},true);
-document.addEventListener('pointerup',e=>{const c=ecrit;ecrit=null;if(!c||champ(e.target))return;
+document.addEventListener('pointerup',e=>{const c=ecrit;ecrit=null;if(!c||champ(e.target)||e.target.closest?.('.fmt'))return;
   if(e.target.closest?.('button,a,.shot,.addph,[data-go]'))setTimeout(()=>{if(document.activeElement===c)c.blur()},60);
   else{if(document.activeElement===c)c.blur();stopClic=Date.now()}},true);
 document.addEventListener('pointercancel',()=>{ecrit=null},true);
@@ -1008,7 +1019,23 @@ $('iNum').addEventListener('input',okI);
 const neufs=()=>{const vu=new Set(I.map(x=>x.iban));return lireListe($('cTxt').value).filter(x=>!vu.has(x.iban)&&vu.add(x.iban))};
 function vuC(){const a=lireListe($('cTxt').value),b=neufs(),f=b.filter(x=>!valide(x.iban)).length,d=a.length-b.length;$('cVu').innerHTML=!$('cTxt').value.trim()?'':`<p style="margin-bottom:8px"><b>${b.length} IBAN trouvé${b.length>1?'s':''}</b>${f?`, <span class="neg">${f} à vérifier</span>`:b.length?', tous corrects':''}${d?`, ${d} déjà enregistré${d>1?'s':''}`:''}</p>`+(b.length?`<div class="list" style="margin-bottom:14px">${b.map(x=>`<div class="res"><b style="font-weight:600">${esc(x.titre)}</b>${x.nom?` <span class="dim">${esc(x.nom)}</span>`:''}<br><span class="num small ${valide(x.iban)?'':'neg'}" style="white-space:normal">${esc(groupe(x.iban))}</span></div>`).join('')}</div>`:'')}
 $('cTxt').addEventListener('input',vuC);
-function openN(pid,x){$('nTxt').placeholder=pid?'Le client veut une porte grise, carreleur le 12…':'Essence 200 €…';open('dNote',{id:x?.id,projet:pid||null},x?[[x.texte,n(x.montant)?eur(x.montant):''].filter(Boolean).join(' '),x.date,x.heure]:['','',''],x?'Modifier la note':'Nouvelle note',x&&'Supprimer la note')}
+// éditeur de note : une zone qui se comporte comme une case normale (value), plus sa mise en forme (mise)
+const edN=$('nTxt'),lireN=()=>{const L=[];let pend=false;const add=(t,k)=>{if(pend){pend=false;add('\n',0)}if(!t)return;const d=L[L.length-1];if(d&&(d[1]===k||/^\n+$/.test(t)))d[0]+=t;else L.push([t,k])};
+  const va=(nd,k)=>{for(const c of nd.childNodes){if(c.nodeType===3){add(c.data.replace(/\u00a0/g,' ').replace(/\r?\n/g,'\n'),k);continue}if(c.nodeType!==1)continue;if(c.tagName==='BR'){let z=c;while(!z.nextSibling&&z.parentNode!==edN&&!/^(DIV|P|LI|H\d)$/.test(z.parentNode.tagName))z=z.parentNode;if(z.nextSibling)add('\n',k);else add('',k);continue}
+    const st=c.style,g=c.tagName,w=st.fontWeight,bl=/^(DIV|P|LI|H\d)$/.test(g);let q=k;if(/^(B|STRONG)$/.test(g)||w==='bold'||+w>=600)q|=1;if(w==='normal'||w&&+w<600)q&=~1;if(g==='U'||/underline/.test(st.textDecoration+st.textDecorationLine))q|=2;if(g==='FONT'&&c.hasAttribute('size'))q=+c.getAttribute('size')>=5?q|4:q&~4;
+    if(bl&&(L.length||pend))pend=true;va(c,q);if(bl)pend=true}};va(edN,0);
+  while(L.length&&!L[0][0].trimStart())L.shift();if(L.length)L[0][0]=L[0][0].trimStart();while(L.length&&!L[L.length-1][0].trimEnd())L.pop();if(L.length)L[L.length-1][0]=L[L.length-1][0].trimEnd();return L};
+const poserN=L=>{edN.innerHTML=L.map(([t,k])=>{let h=esc(t).replace(/\n/g,'<br>');if(k&4)h='<font size="5">'+h+'</font>';if(k&2)h='<u>'+h+'</u>';if(k&1)h='<b>'+h+'</b>';return h}).join('');videN()},videN=()=>edN.classList.toggle('vide',!edN.textContent&&!edN.querySelector('br+br,div'));
+Object.defineProperty(edN,'value',{get:()=>lireN().map(m=>m[0]).join(''),set:v=>poserN(v?[[String(v),0]]:[])});Object.defineProperty(edN,'placeholder',{set:v=>{edN.dataset.ph=v}});
+const etatM=()=>{if(S?.d.id!=='dNote')return;const ici=edN.contains(getSelection()?.anchorNode);for(const b of document.querySelectorAll('.fmt button')){const k=b.dataset.fm;let v=false;try{v=ici&&(k==='grand'?+document.queryCommandValue('fontSize')>=5:document.queryCommandState(k))}catch{}b.setAttribute('aria-pressed',v)}};
+document.addEventListener('selectionchange',etatM);edN.addEventListener('input',()=>{videN();etatM()});
+edN.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData?.getData('text/plain')||'')});edN.addEventListener('drop',e=>e.preventDefault());
+{const F0=document.querySelector('.fmt');for(const ev of['pointerdown','mousedown'])F0.addEventListener(ev,e=>e.preventDefault());
+F0.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(!edN.contains(getSelection()?.anchorNode)){edN.focus();const q=document.createRange();q.selectNodeContents(edN);q.collapse(false);const z=getSelection();z.removeAllRanges();z.addRange(q)}
+  try{document.execCommand('styleWithCSS',false,false)}catch{}const k=b.dataset.fm;if(k==='grand')document.execCommand('fontSize',false,+document.queryCommandValue('fontSize')>=5?'3':'5');else document.execCommand(k);videN();etatM()})}
+const prevN=()=>{$('nIco').innerHTML=Object.entries(LGN).map(([k,[c,t]])=>`<button type="button" data-lg="${k}" aria-label="${t}" aria-pressed="${S.icone===k}">${ico(c,k)}</button>`).join('')};
+$('nIco').onclick=e=>{const b=e.target.closest('button');if(b&&S){S.icone=S.icone===b.dataset.lg?'':b.dataset.lg;prevN()}};
+function openN(pid,x){$('nTxt').placeholder=pid?'Le client veut une porte grise, carreleur le 12…':'Essence 200 €…';open('dNote',{id:x?.id,projet:pid||null,icone:x?.icone||''},x?[[x.texte,n(x.montant)?eur(x.montant):''].filter(Boolean).join(' '),x.date,x.heure]:['','',''],x?'Modifier la note':'Nouvelle note',x&&'Supprimer la note');if(x&&misOk(x)&&!n(x.montant))poserN(x.mise);prevN();etatM()}
 $('pSeul').onclick=()=>{S.partage=false;prevP()};$('pAvec').onclick=()=>{S.partage=true;if(!$('pPM').value)$('pPM').value='50';if(!$('pPG').value)$('pPG').value=$('pPM').value;prevP()};
 $('pAch3').onclick=e=>{const b=e.target.closest('button');if(b&&S){S.achPar=b.dataset.ap;prevP()}};
 $('pBloc').addEventListener('click',e=>{const b=e.target.closest('[data-un]');if(!b)return;const k='u'+b.dataset.un;if(S[k]===b.dataset.v)return;S[k]=b.dataset.v;S.pgLibre=true;$(b.dataset.un==='M'?'pPM':'pPG').value='';prevP();$(b.dataset.un==='M'?'pPM':'pPG').focus()});
@@ -1118,7 +1145,7 @@ const save={
   busy(async s=>{if(s.id)await db.doc('planning/'+s.id).update(o);else{s.newId=s.newId||uid();await db.doc('planning/'+s.newId).set({...o,fini:false,cree:Date.now()});if(qL||vueL!=='avenir'){qL='';vueL='avenir';render()}}})},
  dNote(){const texte=$('nTxt').value.trim();if(!texte){err('Écris quelque chose.');return $('nTxt').focus()}
   const date=$('nDat').value||null,heure=$('nHeu').value||null;if(heure&&!date){err('Choisis aussi une date.');return $('nDat').focus()}
-  const av=N.find(x=>x.id===S.id),o={texte,montant:0,date,heure,fait:!!av?.fait&&av.date===date&&av.heure===heure,projet:S.projet};busy(async s=>{if(s.id)await db.doc('notes/'+s.id).update(o);else{s.newId=s.newId||uid();await db.doc('notes/'+s.newId).set({...o,cree:Date.now()})}})},
+  const av=N.find(x=>x.id===S.id),o={texte,montant:0,date,heure,fait:!!av?.fait&&av.date===date&&av.heure===heure,projet:S.projet,mise:lireN(),icone:S.icone||''};if(!o.mise.some(m=>m[1]))o.mise=null;busy(async s=>{if(s.id)await db.doc('notes/'+s.id).update(o);else{s.newId=s.newId||uid();await db.doc('notes/'+s.newId).set({...o,cree:Date.now()})}})},
  dPret(){const o=saisie();if(!o.nom){err("Indique le nom de la personne.");return $('rNom').focus()}
   if(money('rMon',"Indique la somme reçue, par exemple 20 000.")===null)return;if(money('rRen',"Le montant déjà rendu n'est pas valide.",true)===null)return;
   if(o.mode!=='rien'&&money('rVal',o.mode==='pct'?"Indique le pourcentage, par exemple 30.":"Indique le montant en plus.")===null)return;
