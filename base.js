@@ -178,13 +178,26 @@ document.addEventListener('visibilitychange', () => { if (!libre()) return; if (
 addEventListener('pagehide', () => { if (libre() && !sorti) { sorti = 1; vu(); } });
 addEventListener('pageshow', e => { if (e.persisted && libre() && sorti) { sorti = 0; recent() ? vu() : verrou(true); } });
 setInterval(() => { if (libre() && !sorti && !document.hidden) recent() ? vu() : verrou(true); }, 5000);
-function quitter(tout) { const r = S?.a; S = null; ecrire('immo.session', null); ecrire('immo.faceid', null); ecrire('immo.code', null); ecrire('immo.vu', null); cle = code = null; if (tout) { ecrire('immo.copie', null); ecrire('immo.photos', null); if (r) appel(URL0 + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + r } }).catch(() => {}); return setTimeout(() => location.reload(), 300); } location.reload(); }
+function quitter(tout) { const r = S?.a; S = null; ecrire('immo.session', null); ecrire('immo.faceid', null); ecrire('immo.code', null); ecrire('immo.vu', null); cle = code = null; if (tout) { ecrire('immo.notifs', null); if (peutN()) aboN().then(a => a?.unsubscribe()).catch(() => {}); ecrire('immo.copie', null); ecrire('immo.photos', null); if (r) appel(URL0 + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + r } }).catch(() => {}); return setTimeout(() => location.reload(), 300); } location.reload(); }
 async function fnC(o, ou = 'comptable') { const t = await jeton(), r = await appel(URL0 + '/functions/v1/' + ou, { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(o) }), j = await r.json().catch(() => ({})); if (!r.ok) throw err(j.erreur || 'unavailable'); return j; }
+/* notifications : l'autorisation se demande au toucher, l'abonnement est gardé sur le serveur */
+let cleN = null; const peutN = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, aboN = async () => (await navigator.serviceWorker.ready).pushManager.getSubscription();
+const cleNotif = async () => cleN ??= (await fnC({ action: 'cle' }, 'notifs')).cle, octets = s => deb(s.replace(/-/g, '+').replace(/_/g, '/'));
+const gardeAbo = a => { const j = a.toJSON(); return fnC({ action: 'abonner', endpoint: a.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, 'notifs'); };
+const Nt = {
+  async etat() { if (!peutN()) return 'non'; if (Notification.permission === 'denied') return 'refus'; if (Notification.permission !== 'granted') return 'off'; const a = await Promise.race([aboN(), new Promise(o => setTimeout(o, 3000))]); return a && lire('immo.notifs', '') === a.endpoint ? 'on' : 'off'; },
+  prepare: async () => { if (peutN()) await cleNotif(); },
+  async activer() { if (!peutN()) throw err('non'); const p = await Notification.requestPermission(); if (p !== 'granted') throw err('refus'); const k = await cleNotif(), r = (await navigator.serviceWorker.ready).pushManager; let a = await r.getSubscription(); if (a) { await a.unsubscribe().catch(() => {}); } a = await r.subscribe({ userVisibleOnly: true, applicationServerKey: octets(k) }); await gardeAbo(a); ecrire('immo.notifs', a.endpoint); },
+  async couper() { const a = await aboN(); ecrire('immo.notifs', null); if (a) { const e = a.endpoint; await a.unsubscribe().catch(() => {}); await fnC({ action: 'retirer', endpoint: e }, 'notifs'); } },
+  async essai() { const a = await aboN(); if (!a) throw err('absent'); await fnC({ action: 'essai', endpoint: a.endpoint }, 'notifs'); },
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { const h = e.data?.aller; if (typeof h === 'string' && /^#[\w-]{0,40}$/.test(h)) location.hash = h; });
 window.immo = {
   compta: Cp, relire, jeton,
   async inviter(email) { const j = await fnC({ action: 'inviter', email }); try { Cp.liste = await lireCpt(); copie(); window.immo.surCompta?.(); } catch { /* relu plus tard */ } return new URL('comptable.html#' + j.jeton, location.href).href; },
   async retirer(id) { await fnC({ action: 'retirer', id }); Cp.liste = Cp.liste.filter(c => c.id !== id); copie(); window.immo.surCompta?.(); },
   apercu: url => fnC({ url }, 'apercu'),
+  notifs: Nt,
   mail: () => S?.mail || '', verrouille: () => code ? 'code' : cle ? 'face' : 'non', quitter: () => quitter(true),
   possible: async () => { try { return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch { return false; } },
   // choisir un code : deux fois le même, rend false si on annule

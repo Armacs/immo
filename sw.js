@@ -10,3 +10,7 @@ self.addEventListener('fetch', e => {
     catch { return (await c.match(cle, { ignoreSearch: true })) || Response.error(); } finally { clearTimeout(t); }
   })());
 });
+// notification reçue : l'afficher ; au toucher, ouvrir l'app au bon endroit
+self.addEventListener('push', e => { let d = {}; try { d = e.data.json(); } catch { /* message vide */ } e.waitUntil(self.registration.showNotification(String(d.t || 'ACS Inova'), { body: String(d.b || ''), tag: String(d.k || 'immo'), icon: 'icone-192.png', data: { u: /^#[\w-]{0,40}$/.test(d.u || '') ? d.u : '' } })); });
+self.addEventListener('notificationclick', e => { e.notification.close(); const u = e.notification.data?.u || ''; e.waitUntil((async () => {
+  const L = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(c => !/comptable/.test(c.url)); if (L[0]) { await L[0].focus().catch(() => {}); L[0].postMessage({ aller: u }); } else await self.clients.openWindow('./' + u); })()); });
