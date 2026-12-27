@@ -303,6 +303,8 @@ i.pt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6p
 .hy{display:flex;gap:14px;align-items:center;padding:2px 3px 4px}.hy .ico{width:54px;height:54px;border-radius:17px}.hy b{display:block;font-size:20px;font-weight:600;line-height:1.25}.hy .dim{display:block}#dPay .gt{margin:20px 4px 9px}#dPay select{width:100%;margin-top:5px;min-height:42px;font-size:16px}
 .px2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pz2{display:grid;justify-items:center;gap:8px;padding:13px 12px;border:1px solid #3d4148;border-radius:20px;background:#1b1d20}.pz2 b{font-weight:600}.vy{display:grid;place-items:center;width:104px;height:136px;padding:0;border:0;border-radius:12px;background:#fff;overflow:hidden}.vy img{width:100%;height:100%;object-fit:cover}.vy .pdf{color:#c5332d;font-size:22px;font-weight:700}.vide2{background:#23262b;border:2px dashed #4a4f57;color:#9fc0ff;position:relative}.aj3{position:relative;display:grid;place-items:center;min-height:42px;padding:0 16px;border:0;border-radius:13px;background:#26334d;color:#a9c5ff;font-size:15.5px;font-weight:600;overflow:hidden}.aj3 input,.vide2 input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0}
 #yMsg{min-height:104px;width:100%}#yLan{margin:10px 0 0}#yGo{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0 8px;padding:9px 16px;border:0;border-radius:22px;color:#fff;font-size:18px;background:linear-gradient(135deg,#4c7be0,#2b4fa8);box-shadow:inset 0 1px 0 #ffffff40,0 8px 22px #1c3a8066}#yGo b{font-weight:600}#yGo .av{width:38px;height:38px;background:none}#yGo:disabled{opacity:.5}#yInfo{margin:0 4px 14px;text-align:center}#yBas .btn{width:100%}#yBas .del{margin-top:10px}#fDuB [hidden]{display:none}#fDuB #fLimL{margin:12px 0 0}#fDuB .seg3{margin:0}
+.raA .tu{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.raA.rangeR .tu{touch-action:none;cursor:grab}.raA.rangeR .tu .ico{animation:tremR .28s ease-in-out infinite alternate}.raA.rangeR .tu:nth-child(2n) .ico{animation-delay:-.13s;animation-duration:.31s}.raA.rangeR .tu:nth-child(3n) .ico{animation-delay:-.2s}.raA .tu.pris{position:relative;z-index:5;transition:none;box-shadow:0 14px 34px #000a;border-color:#6d7480}.raA .tu.pris .ico{animation:none!important}@keyframes tremR{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}.calme .raA.rangeR .tu .ico{animation:none!important}@media(prefers-reduced-motion:reduce){.raA.rangeR .tu .ico{animation:none!important}}
+#barR{position:fixed;z-index:60;left:16px;right:16px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px);display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;margin:0 auto;padding:10px;border:1px solid #43474e;border-radius:22px;background:#26292ef2;box-shadow:0 10px 30px #000a}#barR[hidden]{display:none}#barR .btn{margin:0;width:100%}
 /* bilan */
 .hb strong{font-size:clamp(38px,12.5vw,60px)}.hb strong small{font-size:.5em;letter-spacing:0}
 .hb .bar{height:18px;border-radius:9px;margin:20px 0 14px}
@@ -510,6 +512,8 @@ input:not([type=file]){width:100%;height:54px;border:1px solid var(--line);borde
 <p class="gt">Couleur</p><div class="clr" id="hCou" role="group" aria-label="Couleur"></div>
 <p class="gt">Langue</p><div class="seg3 deux" id="hLan" role="group" aria-label="Langue"><button type="button" data-v="pt">Portugais</button><button type="button" data-v="fr">Français</button></div>
 <p class="err" role="alert" id="hErr" hidden></p><button type="button" class="btn acc sansI" id="hFin">Terminé</button></div></dialog>
+
+<div id="barR" hidden><button type="button" class="btn soft" id="remR">Ordre d'origine</button><button type="button" class="btn acc sansI" id="okR">OK</button></div>
 
 <dialog id="dPais" class="inst" aria-label="Paiements"><div class="corps"><div class="head"><span class="ico t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6.500A7 7 0 1 0 18 17.500M4 10.500h9M4 13.500h9"/></svg></span><h2>Paiements</h2><button type="button" class="x">Fermer</button></div><div id="paL"></div><button type="button" class="btn soft" id="paN">Ajouter une facture à payer</button></div></dialog>
 
@@ -829,6 +833,8 @@ addEventListener('keydown',e=>{if(!$('calc')||shown!=='notes'||document.querySel
 // --- accueil : les raccourcis, puis la journée et les chantiers
 const RAC=[['fac','cam','Facture'],['ess','essence','Essence'],['res','resto','Restau'],['cpt','moi','Comptable'],['rap','cloche','Rappel'],['int','cal','Artisan'],['pro','maison','Projet'],['calc','calc','Calculer'],['iban','banque','IBAN'],['pai','euro','Payer'],['ent','ticket','Infos'],['note','crayon','Notes']];
 let vueA='projets';
+// l'ordre choisi ; un raccourci ajouté plus tard se met à la fin
+const racO=()=>{const o=String(Rg.rac||'').split(',').filter((k,i,a)=>a.indexOf(k)===i&&RAC.some(x=>x[0]===k));return[...o.map(k=>RAC.find(x=>x[0]===k)),...RAC.filter(x=>!o.includes(x[0]))]};
 function vAccA(){const A=Ax.filter(x=>!['non','achat'].includes(x.statut)).sort((x,y)=>n(y.cree)-n(x.cree)),bt=`<div class="aab"><button class="btn soft" data-do="sitesA">Voir les sites</button><button class="btn soft" data-do="newA">Ajouter</button></div>`;
   if(!A.length)return`<div class="rien">${ico('b','loupe')}<span><b>Aucune annonce à suivre</b><span class="dim small">Garde ici les maisons qui te plaisent.</span></span></div>`+bt;
   return A.slice(0,6).map(x=>{const c=calcA(x),v=avA(x);return`<button class="la an" data-go="a-${esc(x.id)}">${okId(x.photo)?`<img class="mini" src="${ph(x.photo)}" alt="" loading="lazy">`:ico('b','loupe')}<span class="lt"><b>${esc(x.nom)}</b><span class="dim small">${esc([c.p?eur(c.p):'',nomS(x.secteur)].filter(Boolean).join(' · '))}</span>${v?`<em class="ver ${v[0]}"><i></i>${v[1]}</em>`:verA(c)}</span>${CHEV}</button>`}).join('')+(A.length>6?`<button class="btn soft" data-do="mesA" style="margin-bottom:10px">Voir mes ${A.length} annonces</button>`:'')+bt}
@@ -842,7 +848,7 @@ function vAccueil(){const j=today(),pl=(k,a,b)=>k+' '+(k>1?b:a),A=Pl.filter(x=>!
   const vide=(i,t,q)=>`<div class="rien">${ico('o',i)}<span><b>${t}</b><span class="dim small">${q}</span></span></div>`;
   const etat=p=>{const u=upl?.projet===p.id&&upl;return u?.actif?`Envoi ${u.fait+1} sur ${u.total}`:u?.err?`<span class="neg">${esc(u.err)}</span>`:''};
   const bts=p=>`<div class="pab"><label><input type="file" data-gp="${esc(p.id)}" accept="image/*" multiple ${upl?.actif?'disabled':''}>${ico('b','cam')}Photo</label><button data-fp="${esc(p.id)}">${ico('g','ticket')}Facture</button></div>`;
-  const tu=`<div class="tus raA">${RAC.map(([a,i,t])=>`<button class="tu" data-acc="${a}"><span class="ico c-${a}"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[i]}"/></svg></span><span>${t}</span></button>`).join('')}</div>`;
+  const tu=`<div class="tus raA">${racO().map(([a,i,t])=>`<button class="tu" data-acc="${a}"><span class="ico c-${a}"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[i]}"/></svg></span><span>${t}</span></button>`).join('')}</div>`;
   const carte=p=>{const c=calc(p),[l,v]=reste(p,c);return`<div class="pa"><button class="mp" data-go="p-${esc(p.id)}">${pic(p)}<span><b>${esc(p.nom)}</b><span class="dim small">${etat(p)||`${l==='Reste du budget travaux'?'Reste':l==='Dépensé en travaux'?'Dépensé':'Dépassé de'} <span class="num ok1">${v}</span>`}</span>${barT(p,c)}</span></button>${bts(p)}</div>`};
     const O=[['projets','Projets',E.length],['annonces','Annonces',0],['notifs','Notifs',nN],['compl','À compléter',L.length]];
     return tu+`<div class="seg3" role="group" aria-label="Suivi">${O.map(([k,t,q])=>`<button data-va="${k}" aria-pressed="${vueA===k}">${t}${q&&k!=='projets'?`<i class="${k}">${q}</i>`:''}</button>`).join('')}</div><div class="panA">${vueA==='projets'?E.map(carte).join('')||vide('maison','Aucun projet en cours','Touche Projet pour en créer un.'):vueA==='annonces'?vAccA():vueA==='notifs'?(nfE==='off'?`<button class="la nfb" data-do="notifs">${ico('g','cloche')}<span class="lt"><b>Activer les notifications</b><span class="dim small">Sois prévenu même quand l'app est fermée</span></span>${CHEV}</button>`:'')+(nt)||vide('coche','Rien pour le moment','Tes rappels, tes artisans du jour et tes factures à payer seront ici.'):L.map(ligA).join('')||vide('coche','Tout est en ordre','Il ne manque aucune photo ni aucun montant.')}</div>`}
@@ -852,6 +858,27 @@ const ACC={calc(){vueN='calc';qI='';go('notes');render()},cpt(){const L=Cpt().li
   iban(){vueN='ibans';qI='';go('notes');render();$('qIban')?.focus()},pai:()=>ouvrePais(),ent(){ficheE();$('dEnt').showModal();document.activeElement?.blur()}};
 const ticket=c=>{openF(null,null,false,true);S.pour='d:'+c;chips();prevF()};
 let dejaT=0;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('vu');clearTimeout(dejaT);dejaT=setTimeout(()=>e.classList.remove('vu'),2200)};
+
+// ranger les raccourcis comme sur l'iPhone : appui long, puis glisser
+let edR=false,attR=false,appR=null,drR=null,finRt=0;
+const grR=()=>view.querySelector('.raA');
+function modeR(){if(edR)return;edR=true;grR().classList.add('rangeR');$('barR').hidden=false;navigator.vibrate?.(12)}
+function finR(re=true){if(!edR)return;lacheR();edR=false;finRt=Date.now();clearTimeout(appR?.t);appR=null;$('barR').hidden=true;grR()?.classList.remove('rangeR');if(re||attR){attR=false;vuH='';if(re)render()}}
+function prendsR(b,x,y,id){const g=grR(),z=+Rg.taille||1,q=b.getBoundingClientRect(),S0=[...g.children].map(e=>{const c=e.getBoundingClientRect();return[c.left+c.width/2,c.top+c.height/2+scrollY]});drR={b,id,z,S0,dx:x-q.left,dy:y-q.top,av:ordR()};b.classList.add('pris');suisR(x,y)}
+const ordR=()=>[...grR().children].map(e=>e.dataset.acc).join(',');
+function suisR(x,y){const D=drR,g=D.b.parentNode,L=[...g.children],i=L.indexOf(D.b);let j=0,m=1e9;const w=D.b.offsetWidth*D.z,h=D.b.offsetHeight*D.z,cx=x-D.dx+w/2,cy=y-D.dy+h/2+scrollY;D.S0.forEach(([a,b],k)=>{const d=(a-cx)**2+(b-cy)**2;if(d<m){m=d;j=k}});
+  if(j!==i){const O=L.filter(e=>e!==D.b),av=O.map(e=>e.getBoundingClientRect());O.forEach(e=>e.getAnimations().forEach(a=>a.cancel()));g.insertBefore(D.b,j>i?L[j].nextSibling:L[j]);if(!calme())O.forEach((e,k)=>{const n=e.getBoundingClientRect(),a=(av[k].left-n.left)/D.z,b=(av[k].top-n.top)/D.z;if(a||b)e.animate([{transform:`translate(${a}px,${b}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.3,1)'})})}
+  D.b.style.transform='none';const q=D.b.getBoundingClientRect();D.b.style.transform=`translate(${(x-D.dx-q.left)/D.z}px,${(y-D.dy-q.top)/D.z}px) scale(1.1)`}
+function lacheR(){const D=drR;if(!D)return;drR=null;const o=ordR();D.b.classList.remove('pris');const t=D.b.style.transform;D.b.style.transform='';if(!calme()&&t)D.b.animate([{transform:t},{transform:'none'}],{duration:180,easing:'ease-out'});if(o!==D.av)gardeR(o)}
+const gardeR=o=>{appliquer({rac:o});try{db?.doc('reglages/app').set({...Rg}).catch(()=>{})}catch{}};
+view.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;const b=e.target.closest('.raA .tu');if(!b)return;const{clientX:x,clientY:y,pointerId:id}=e;if(edR){e.preventDefault();return prendsR(b,x,y,id)}clearTimeout(appR?.t);appR={x,y,id,t:setTimeout(()=>{appR=null;if(!b.isConnected)return;modeR();prendsR(b,x,y,id)},430)}});
+document.addEventListener('pointermove',e=>{if(appR&&e.pointerId===appR.id&&Math.hypot(e.clientX-appR.x,e.clientY-appR.y)>10){clearTimeout(appR.t);appR=null}if(drR&&e.pointerId===drR.id)suisR(e.clientX,e.clientY)});
+for(const t of['pointerup','pointercancel'])document.addEventListener(t,e=>{if(appR&&e.pointerId===appR.id){clearTimeout(appR.t);appR=null}if(drR&&e.pointerId===drR.id){lacheR();finRt=Date.now()}});
+document.addEventListener('touchmove',e=>{if(drR)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.raA'))e.preventDefault()});
+// en rangement, toucher un raccourci ne l'ouvre pas ; toucher ailleurs termine
+document.addEventListener('click',e=>{if(e.target.closest?.('#barR'))return;const ic=e.target.closest?.('.raA');if(edR){e.preventDefault();e.stopImmediatePropagation();if(!ic)finR()}else if(ic&&Date.now()-finRt<350){e.preventDefault();e.stopImmediatePropagation()}},true);
+$('okR').onclick=()=>finR();$('remR').onclick=()=>{lacheR();const g=grR();for(const[k]of RAC)g.append(g.querySelector(`[data-acc="${k}"]`));gardeR('')};
 
 let vue=null; // sous-onglet : cours ou vendus
 const vaP=w=>{if(w==='annonces')location.hash='annonces';else{vue=w;if(location.hash!=='#projets')location.hash='projets'}};
@@ -1025,6 +1052,7 @@ const glisseP=d=>{scrollTo(0,0);const e=view.querySelector('.pan');if(!e?.animat
 const cur=()=>{const h=location.hash.slice(1);return h.startsWith('p-')&&P?P.find(p=>p.id===h.slice(2)):null};
 let shown=null,vuH='';const pages=new Map();
 function render(){docsE();paiE();
+  if(edR){if(/^#?(accueil)?$/.test(location.hash)&&view.querySelector('.raA.rangeR')){attR=true;return}finR(false)}
   const h=location.hash.slice(1),p=cur(),q3=h==='comptables',b=h==='bilan'||q3,pn=h==='planning',cn=h==='compta',qa1=h==='annonces',aq=h.startsWith('a-')&&Ax?Ax.find(x=>x.id===h.slice(2)):null,ac=!p&&!b&&!pn&&!cn&&!qa1&&!aq&&!(h.startsWith('a-')&&!pret())&&h!=='notes'&&h!=='projets'&&!(h.startsWith('p-')&&!pret());if(p&&pret())vue=calc(p).vendu?'vendus':'cours';
   const nn=h==='notes';for(const i of['tabA','tabP','tabL','tabC','tabN'])$(i).removeAttribute('aria-current');$(b?'tabC':nn?'tabN':pn?'tabL':cn?'tabC':ac?'tabA':'tabP').setAttribute('aria-current','page');
   {const q=$('plus');const sp=!pret()||b||ac||!!aq||nn&&vueN==='calc';q.classList.toggle('off',sp);q.disabled=sp;q.lastElementChild.textContent=nn?(vueN==='ibans'?'IBAN':vueN==='contacts'?'Contact':'Note'):pn?'Intervention':cn?'Facture':qa1?'Annonce':'Projet'}
@@ -1316,7 +1344,7 @@ for(const d of document.querySelectorAll('dialog:not(#dVue):not(#dDbl):not(#dPag
 
 /* ---- menu du profil et réglages ---- */
 const TEINTES={rouge:['#d92626','#e63a3a','#bd1b1b'],bleu:['#2563d9','#3a78ec','#1b4fb5'],violet:['#7a45d6','#8d5ae6','#6233b5'],turquoise:['#0f7f86','#17949c','#0b666c'],rose:['#c62a6b','#da3f7f','#a51d56'],gris:['#565a62','#676c75','#44474e']};
-let Rg={acc:'rouge',taille:'1',anim:'oui',page1:'accueil',masque:'non'},Ent={};
+let Rg={acc:'rouge',taille:'1',anim:'oui',page1:'accueil',masque:'non',rac:''},Ent={};
 const calme=()=>Rg.anim==='non'||matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lies={gAcc:'acc',gTai:'taille',gAni:'anim',gDeb:'page1',gMas:'masque'};
 function appliquer(o){for(const k in Rg)if(typeof o?.[k]==='string')Rg[k]=o[k];const t=TEINTES[Rg.acc]||TEINTES.rouge,d=document.documentElement;d.style.setProperty('--acc',t[0]);d.style.setProperty('--acc1',t[1]);d.style.setProperty('--acc2',t[2]);
