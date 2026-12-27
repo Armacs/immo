@@ -198,6 +198,8 @@ window.immo = {
   async retirer(id) { await fnC({ action: 'retirer', id }); Cp.liste = Cp.liste.filter(c => c.id !== id); copie(); window.immo.surCompta?.(); },
   apercu: url => fnC({ url }, 'apercu'),
   notifs: Nt,
+  // le serveur vérifie le mot de passe actuel, puis on se reconnecte aussitôt avec le nouveau
+  async changer(quoi, v, mdp) { const e = quoi === 'email', av = S?.mail; await fnC(e ? { action: 'email', email: v, mdp } : { action: 'mdp', nouveau: v, mdp }, 'compte'); if (e && S) { S.mail = v; ecrire('immo.session', S); } try { garder(await auth('token?grant_type=password', { email: e ? v : av, password: e ? mdp : v })); } catch { /* la session en cours continue */ } },
   mail: () => S?.mail || '', verrouille: () => code ? 'code' : cle ? 'face' : 'non', quitter: () => quitter(true),
   possible: async () => { try { return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch { return false; } },
   // choisir un code : deux fois le même, rend false si on annule
